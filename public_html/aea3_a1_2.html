@@ -154,8 +154,29 @@
   <section>
     <div class="sec-head">
       <span class="sec-num">1</span>
-      <h2>Què és un proxy invers</h2>
+      <h2>Què és un proxy</h2>
     </div>
+    <p>Un <strong>proxy</strong> és un <strong>intermediari</strong>: una màquina que es posa enmig de dues altres i passa els missatges d'una a l'altra. Qui fa la petició no parla directament amb el destí, sinó amb el proxy, i el proxy fa la petició en nom seu i li torna la resposta.</p>
+    <div class="callout tip">
+      <span class="ico">💡</span>
+      <p><strong>Exemple de la vida real:</strong> en un restaurant no entres a la cuina a demanar el plat. Ho demanes al <strong>cambrer</strong>, el cambrer ho passa a la cuina i et porta el plat. El cambrer és el proxy; la cuina és el servidor.</p>
+    </div>
+    <h3>Per què s'usa un proxy</h3>
+    <ul>
+      <li><strong>Seguretat</strong>: el servidor de veritat queda amagat; des de fora només es veu el proxy.</li>
+      <li><strong>Una sola porta d'entrada</strong>: tot passa pel proxy, i des d'allà es pot repartir cap a diversos servidors.</li>
+      <li><strong>Comoditat</strong>: el client fa servir un nom i un port normals (port 80) sense saber què hi ha darrere.</li>
+      <li><strong>Feines comunes en un sol lloc</strong>: xifrar amb HTTPS, guardar còpies de pàgines (memòria cau), registrar accessos…</li>
+    </ul>
+    <h3>Proxy i proxy invers</h3>
+    <table>
+      <thead><tr><th>Tipus</th><th>A qui ajuda</th><th>Exemple</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Proxy</strong> (de reenviament)</td><td>Als <strong>clients</strong>: surten a Internet a través seu.</td><td>El proxy de l'institut que filtra les webs que poden visitar els alumnes.</td></tr>
+        <tr><td><strong>Proxy invers</strong></td><td>Als <strong>servidors</strong>: rep les peticions que arriben de fora i les passa al servidor.</td><td>Apache davant de Tomcat (el que faràs avui).</td></tr>
+      </tbody>
+    </table>
+    <h3>El nostre cas: Apache com a proxy invers</h3>
     <p>Fins ara el client entrava <strong>directament</strong> a Tomcat pel port 8080. Ara posarem <strong>Apache al davant</strong>: el client parla només amb Apache (port 80) i Apache demana la pàgina a Tomcat i la hi torna. Això és un <strong>proxy invers</strong>.</p>
     <p>Avantatges: l'usuari no ha d'escriure <code>:8080</code>, Tomcat queda amagat darrere d'Apache i, a l'A1.3, només caldrà posar HTTPS a Apache.</p>
     <figure class="netfig">
