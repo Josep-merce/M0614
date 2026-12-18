@@ -83,7 +83,7 @@
   <header>
     <span class="eyebrow">M0614 · RA4</span>
     <h1>AEA4 <span class="code">—</span> Servidors de transferència de fitxers</h1>
-    <p class="lede">Muntarem servidors per pujar i baixar fitxers. Començarem amb FTP a Linux (usuaris, permisos, mode actiu i passiu), passarem a SFTP xifrat en un contenidor Docker i acabarem integrant SFTP amb un servidor web a AWS.</p>
+    <p class="lede">Muntarem servidors per pujar i baixar fitxers. Començarem publicant una web per FTP amb FileZilla, passarem a SFTP xifrat en un contenidor Docker i acabarem integrant SFTP amb un servidor web a AWS.</p>
     <div class="meta">
       <span class="pill">Resultat d'aprenentatge <strong>RA4</strong></span>
       <span class="pill">Debian 13</span>
@@ -104,7 +104,7 @@
   <main>
 
   <div class="group">
-    <h2 class="group-title">A1 · FTP a Linux <span class="tag seq">Seguides</span></h2>
+    <h2 class="group-title">A1 · Publicar una web per FTP <span class="tag seq">Seguides</span></h2>
     <p class="group-sub">Tres parts que es fan <strong>en ordre i sobre les mateixes màquines</strong>: cada una continua el que has fet a l'anterior.</p>
     <div class="grid seq-grid">
     <a class="card" href="aea4_a1_0.html">
@@ -113,7 +113,7 @@
         <span class="tags"><span class="tag seq">1 de 3</span><span class="tag via">Linux</span></span>
       </div>
       <h2>Prepara les tres màquines</h2>
-      <p>Client, administrador i servidor: un nom per a cada màquina, IP fixes a la xarxa interna i accés per SSH.</p>
+      <p>Client, administrador i servidor: un nom i una IP per a cada màquina, i accés per SSH.</p>
       <span class="open">Obrir <span class="arrow">→</span></span>
     </a>
     <a class="card" href="aea4_a1_1.html">
@@ -121,17 +121,17 @@
         <span class="aea-code">AEA4·A1.1</span>
         <span class="tags"><span class="tag seq">2 de 3</span><span class="tag via">Linux</span></span>
       </div>
-      <h2>vsftpd: usuaris, grups i permisos</h2>
-      <p>Servidor FTP amb usuaris que només poden fer FTP, tancats a /srv/ftp, i una carpeta compartida per a un grup.</p>
+      <h2>Servidor FTP per publicar la web</h2>
+      <p>Apache i vsftpd al servidor, amb un usuari FTP que entra directament a la carpeta que publica Apache.</p>
       <span class="open">Obrir <span class="arrow">→</span></span>
     </a>
     <a class="card" href="aea4_a1_2.html">
       <div class="card-top">
         <span class="aea-code">AEA4·A1.2</span>
-        <span class="tags"><span class="tag seq">3 de 3</span><span class="tag via">Linux</span></span>
+        <span class="tags"><span class="tag seq">3 de 3</span><span class="tag via">FileZilla</span></span>
       </div>
-      <h2>Mode actiu i passiu, tallafoc i clients</h2>
-      <p>Rang de ports passius, tallafoc UFW i proves dels dos modes amb lftp i FileZilla. Per què FTP no és segur.</p>
+      <h2>Desplega la web amb FileZilla</h2>
+      <p>Puja una web amb FileZilla i mira-la al navegador: canviar, pujar, comprovar. Per què FTP no és segur.</p>
       <span class="open">Obrir <span class="arrow">→</span></span>
     </a>
     </div>
@@ -147,7 +147,7 @@
         <span class="tags"><span class="tag ind">Independent</span><span class="tag via">Docker</span></span>
       </div>
       <h2>SFTP en un contenidor</h2>
-      <p>Servidor SFTP amb la imatge atmoz/sftp i Docker Compose en una sola màquina. Tot viatja xifrat.</p>
+      <p>Servidor SFTP amb la imatge atmoz/sftp i Docker Compose en una sola màquina. Hi puges fitxers amb FileZilla i tot viatja xifrat.</p>
       <span class="open">Obrir <span class="arrow">→</span></span>
     </a>
     <a class="card" href="aea4_a3.html">
