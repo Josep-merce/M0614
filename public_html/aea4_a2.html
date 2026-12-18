@@ -139,34 +139,34 @@
     <span class="badge">AEA4 · A2</span>
     <span class="eyebrow">M0614 · Docker · Debian 13</span>
     <h1>SFTP en un contenidor: <span class="code">transferència xifrada</span></h1>
-    <p class="lede">Aixecaràs un servidor SFTP amb Docker Compose en una sola màquina, hi pujaràs fitxers amb sftp i FileZilla i comprovaràs que, aquesta vegada, la contrasenya viatja xifrada.</p>
-    <div class="meta"><span class="pill">RA <strong>RA4</strong></span><span class="pill">CA <strong>4.4 · 4.5 · 4.7 · 4.8</strong></span><span class="pill"><strong>Una sola màquina</strong></span><span class="pill">Docker</span></div>
+    <p class="lede">Aixecaràs un servidor SFTP amb Docker Compose en una sola màquina i hi pujaràs fitxers amb FileZilla. Aquesta vegada, tot viatja xifrat.</p>
+    <div class="meta"><span class="pill">RA <strong>RA4</strong></span><span class="pill">CA <strong>4.4 · 4.5 · 4.7 · 4.8</strong></span><span class="pill"><strong>Una sola màquina</strong></span><span class="pill">Docker · FileZilla</span></div>
   </header>
 
   <div class="rule"></div>
 <section>
 <div class="sec-head"><span class="sec-num">0</span><h2>Què faràs</h2></div>
-<ul><li>Instal·lar <strong>Docker</strong> en una màquina Debian 13.</li><li>Aixecar un servidor <strong>SFTP</strong> en un contenidor amb un sol fitxer: <code>compose.yaml</code>.</li><li>Pujar i baixar fitxers amb el client <code>sftp</code> (terminal) i amb FileZilla (gràfic).</li><li>Comprovar que, a diferència de l'FTP, <strong>tot viatja xifrat</strong>.</li></ul>
+<ul><li>Instal·lar <strong>Docker</strong> en una màquina Debian 13.</li><li>Aixecar un servidor <strong>SFTP</strong> en un contenidor amb un sol fitxer: <code>compose.yaml</code>.</li><li>Pujar i baixar fitxers amb <strong>FileZilla</strong>.</li></ul>
 <h3>Què necessites</h3>
 <ul><li><strong>Una sola màquina Debian 13</strong> amb escriptori i Internet. Pot ser una màquina nova d'IsardVDI: aquesta activitat <strong>no depèn de l'A1</strong>.</li></ul>
 </section>
 <section>
 <div class="sec-head"><span class="sec-num">1</span><h2>Què és SFTP</h2></div>
 <p>A l'A1 has vist que l'FTP envia l'usuari i la contrasenya <strong>sense xifrar</strong>. <strong>SFTP</strong> (<em>SSH File Transfer Protocol</em>) fa la mateixa feina, pujar i baixar fitxers, però <strong>a dins d'una connexió SSH</strong>: tot el que viatja, contrasenya inclosa, va xifrat.</p>
-<table><thead><tr><th></th><th>FTP (A1)</th><th>SFTP (A2 i A3)</th></tr></thead><tbody><tr><td>Protocol de base</td><td>FTP</td><td>SSH</td></tr><tr><td>Port</td><td>21 + canal de dades</td><td>22 (un de sol)</td></tr><tr><td>Mode actiu / passiu</td><td>Sí, cal configurar-lo</td><td>No existeix: tot va per la mateixa connexió</td></tr><tr><td>Contrasenya i fitxers</td><td><strong>En text pla</strong></td><td><strong>Xifrats</strong></td></tr><tr><td>Client de terminal</td><td><code>lftp</code></td><td><code>sftp</code></td></tr></tbody></table>
+<table><thead><tr><th></th><th>FTP (A1)</th><th>SFTP (A2 i A3)</th></tr></thead><tbody><tr><td>Port</td><td>21</td><td>22</td></tr><tr><td>Contrasenya i fitxers</td><td><strong>Sense xifrar</strong></td><td><strong>Xifrats</strong></td></tr><tr><td>A FileZilla</td><td>Protocol <strong>FTP</strong></td><td>Protocol <strong>SFTP</strong></td></tr></tbody></table>
 <div class="callout tip"><span class="ico">💡</span><p>No confonguis SFTP amb <strong>FTPS</strong>: FTPS és l'FTP de sempre amb TLS (com HTTPS). SFTP és un protocol diferent, que va sobre SSH.</p></div>
 <p>El servidor l'aixecarem en un <strong>contenidor</strong> amb la imatge <code>atmoz/sftp</code>, pensada justament per això: li dius quin usuari vols i ella el crea, el tanca a la seva carpeta i engega el servei.</p>
 <figure class="netfig">
-<svg viewBox="0 0 820 300" role="img" aria-label="Una sola màquina Debian 13 amb Docker. Els clients sftp i FileZilla de la mateixa màquina es connecten a localhost pel port 2222, que va al port 22 del contenidor aea4-sftp. La carpeta dades de la màquina està muntada dins del contenidor com a /home/anna/pujades.">
+<svg viewBox="0 0 820 300" role="img" aria-label="Una sola màquina Debian 13 amb Docker. FileZilla, a la mateixa màquina, es connecta a localhost pel port 2222, que va al port 22 del contenidor aea4-sftp. La carpeta dades de la màquina està muntada dins del contenidor com a /home/anna/pujades.">
 <defs><marker id="fO" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#E07B1E"/></marker>
 <marker id="fG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9aa4b2"/></marker></defs>
 <rect x="10" y="10" width="800" height="280" rx="16" fill="#EDF1F6" stroke="#D6DEE8" stroke-width="1.6"/>
 <text x="30" y="38" font-family="Space Grotesk, sans-serif" font-weight="600" font-size="15" fill="#3A4658">La teva màquina · Debian 13 · Docker</text>
 <rect x="40" y="70" width="190" height="110" rx="12" fill="#FFFFFF" stroke="#1D4E89" stroke-width="2"/>
-<text x="135" y="100" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-weight="600" font-size="15" fill="#1A2230">clients</text>
-<text x="135" y="124" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#3A4658">sftp -P 2222</text>
-<text x="135" y="146" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#3A4658">FileZilla sftp://</text>
-<text x="135" y="168" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#5A6677">a localhost</text>
+<text x="135" y="100" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-weight="600" font-size="15" fill="#1A2230">FileZilla</text>
+<text x="135" y="124" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#3A4658">SFTP · localhost</text>
+<text x="135" y="146" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#3A4658">port 2222</text>
+<text x="135" y="168" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#5A6677">usuari anna</text>
 <line x1="234" y1="125" x2="456" y2="125" stroke="#E07B1E" stroke-width="2.6" marker-end="url(#fO)"/>
 <text x="345" y="115" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="600" font-size="11.5" fill="#9c5813">:2222 → :22 · xifrat (SSH)</text>
 <rect x="460" y="56" width="320" height="140" rx="14" fill="#1A2230"/>
@@ -188,34 +188,22 @@
 <h3>2.1 · Instal·la Docker</h3>
 <div class="role-box all">
 <span class="role-label all">La teva màquina</span>
-<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash</span></div><pre><code>sudo apt update</code></pre></div>
-<p>➜ Actualitza la llista de paquets.</p>
-<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash</span></div><pre><code>sudo apt install -y docker.io docker-compose</code></pre></div>
-<p>➜ Instal·la Docker i Docker Compose (a Debian 13, el paquet <code>docker-compose</code> ja és la versió 2).</p>
-<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash</span></div><pre><code>sudo docker run --rm hello-world</code></pre></div>
-<p>➜ Prova Docker amb un contenidor de prova. Ha de sortir <strong>Hello from Docker!</strong></p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash</span></div><pre><code>sudo apt update
+sudo apt install -y docker.io docker-compose filezilla</code></pre></div>
+<p>➜ Instal·la Docker, Docker Compose i, ja que hi som, FileZilla.</p>
 <div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash</span></div><pre><code>sudo docker compose version</code></pre></div>
-<p>➜ Ha de mostrar <code>Docker Compose version v2...</code>. Fem servir sempre <code>docker compose</code>, amb espai.</p>
+<p>➜ Ha de mostrar <code>Docker Compose version v2...</code>.</p>
 </div>
-<h3>2.2 · Busca la imatge</h3>
+<h3>2.2 · Prepara la carpeta</h3>
 <div class="role-box all">
 <span class="role-label all">La teva màquina</span>
-<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash</span></div><pre><code>sudo docker search sftp</code></pre></div>
-<p>➜ Busca imatges amb SFTP al registre de Docker. A la llista hi ha <code>atmoz/sftp</code>, la que farem servir.</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash</span></div><pre><code>mkdir -p ~/sftp/dades
+cd ~/sftp
+sudo chown 1001:1001 dades</code></pre></div>
+<p>➜ Crea la carpeta de l'activitat (<code>~/sftp</code>) i, a dins, <code>dades</code>, on quedaran els fitxers pujats. Dins del contenidor, l'usuari <code>anna</code> tindrà el número <code>1001</code>: li donem la carpeta perquè hi pugui escriure.</p>
+<div class="callout warn"><span class="ico">⚠️</span><p>Totes les ordres <code>docker compose</code> s'han de fer des de <code>~/sftp</code>.</p></div>
 </div>
-<h3>2.3 · Prepara la carpeta</h3>
-<div class="role-box all">
-<span class="role-label all">La teva màquina</span>
-<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash</span></div><pre><code>mkdir ~/sftp</code></pre></div>
-<p>➜ Crea la carpeta de l'activitat.</p>
-<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash</span></div><pre><code>cd ~/sftp</code></pre></div>
-<p>➜ Entra-hi. <strong>Totes les ordres <code>docker compose</code> s'han de fer des d'aquesta carpeta.</strong></p>
-<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash</span></div><pre><code>mkdir dades</code></pre></div>
-<p>➜ Crea la carpeta on quedaran els fitxers que pugin els usuaris.</p>
-<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash</span></div><pre><code>sudo chown -R 1001:1001 dades</code></pre></div>
-<p>➜ Dins del contenidor, l'usuari <code>anna</code> tindrà el número (UID) <code>1001</code>. Li donem la carpeta perquè hi pugui escriure.</p>
-</div>
-<h3>2.4 · Escriu el compose.yaml</h3>
+<h3>2.3 · Escriu el compose.yaml</h3>
 <div class="role-box all">
 <span class="role-label all">La teva màquina</span>
 <div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash</span></div><pre><code>nano compose.yaml</code></pre></div>
@@ -232,96 +220,53 @@
 <div class="callout warn"><span class="ico">⚠️</span><p>Els <strong>espais compten</strong>: copia el sagnat exactament, sense tabuladors. Els comentaris en gris no cal que els escriguis.</p></div>
 <p>Fem servir el port <strong>2222</strong> de la màquina perquè el 22 ja el pot fer servir l'SSH de la mateixa màquina.</p>
 </div>
-<h3>2.5 · Aixeca el servidor</h3>
+<h3>2.4 · Aixeca el servidor</h3>
 <div class="role-box all">
 <span class="role-label all">La teva màquina</span>
 <div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash</span></div><pre><code>sudo docker compose up -d</code></pre></div>
 <p>➜ Baixa la imatge i aixeca el contenidor en segon pla (<code>-d</code>).</p>
 <div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash</span></div><pre><code>sudo docker compose ps</code></pre></div>
-<p>➜ El servei <code>sftp</code> ha d'estar <code>Up</code>, amb <code>0.0.0.0:2222-&gt;22/tcp</code>.</p>
-<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash</span></div><pre><code>sudo docker compose logs sftp</code></pre></div>
-<p>➜ Mostra el que ha fet el contenidor en arrencar: ha creat l'usuari <code>anna</code> i ha engegat el servidor SSH.</p>
+<p>➜ El servei <code>sftp</code> ha d'estar <code>Up</code>, amb <code>0.0.0.0:2222-&gt;22/tcp</code>. A partir d'aquí, ja no cal el terminal.</p>
 </div>
-<h3>2.6 · Prova-ho amb el client sftp</h3>
+<h3>2.5 · Connecta't amb FileZilla</h3>
+<div class="role-box all">
+<span class="role-label all">La teva màquina · FileZilla</span>
+<p>Obre FileZilla → <strong>Fitxer → Gestor de llocs → Lloc nou</strong>, posa-li el nom <code>sftp-docker</code> i omple:</p>
+<table><thead><tr><th>Camp</th><th>Valor</th></tr></thead><tbody><tr><td>Protocol</td><td><strong>SFTP</strong> — SSH File Transfer Protocol</td></tr><tr><td>Amfitrió / Port</td><td><code>localhost</code> · <code>2222</code></td></tr><tr><td>Tipus d'inici de sessió</td><td>Normal</td></tr><tr><td>Usuari / Contrasenya</td><td><code>anna</code> · <code>anna123</code></td></tr></tbody></table>
+<p>Fes <strong>Connecta</strong>. El primer cop, FileZilla et mostra la <strong>clau de l'amfitrió</strong>: és l'empremta del servidor, que serveix per saber que és el de sempre. Marca <em>Confia sempre en aquest amfitrió</em> i accepta.</p>
+<div class="check"><span class="check-title">🔎 Comprova-ho a FileZilla</span><p>A la dreta només hi ha la carpeta <code>pujades</code>: l'Anna està tancada a la seva carpeta. Entra-hi i arrossega-hi uns quants fitxers des de l'esquerra. Després arrossega'n un cap a l'esquerra per baixar-lo.</p></div>
+</div>
+<h3>2.6 · On són els fitxers?</h3>
 <div class="role-box all">
 <span class="role-label all">La teva màquina</span>
-<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash</span></div><pre><code>sftp -P 2222 anna@localhost</code></pre></div>
-<p>➜ Es connecta al port 2222 com a <code>anna</code>. El primer cop escriu <code>yes</code> i després la contrasenya <code>anna123</code>. El <em>prompt</em> passa a <code>sftp&gt;</code>.</p>
-<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">sftp</span></div><pre><code>ls</code></pre></div>
-<p>➜ Només veus <code>pujades</code>: l'usuari està tancat a la seva carpeta.</p>
-<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">sftp</span></div><pre><code>cd pujades</code></pre></div>
-<p>➜ Entra a la carpeta on pot escriure.</p>
-<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">sftp</span></div><pre><code>put /etc/hostname</code></pre></div>
-<p>➜ Puja un fitxer de la màquina.</p>
-<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">sftp</span></div><pre><code>ls -l</code></pre></div>
-<p>➜ Llista: hi ha el fitxer <code>hostname</code>.</p>
-<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">sftp</span></div><pre><code>get hostname copia.txt</code></pre></div>
-<p>➜ El baixa amb un altre nom, <code>copia.txt</code>, a la carpeta on eres (<code>~/sftp</code>).</p>
-<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">sftp</span></div><pre><code>bye</code></pre></div>
-<p>➜ Surt.</p>
-<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash</span></div><pre><code>ls -l dades</code></pre></div>
-<p>➜ El fitxer que has pujat és a <code>~/sftp/dades</code>: el volum fa que la carpeta de dins del contenidor i la de fora siguin la mateixa.</p>
+<p>Obre el <strong>gestor de fitxers</strong> i ves a la carpeta personal → <code>sftp</code> → <code>dades</code>. Hi ha els fitxers que has pujat amb FileZilla.</p>
+<p>És el <strong>volum</strong> del <code>compose.yaml</code>: la carpeta <code>pujades</code> de dins del contenidor i <code>~/sftp/dades</code> de fora són <strong>la mateixa carpeta</strong>. Encara que esborris el contenidor, els fitxers es queden.</p>
 </div>
-<h3>2.7 · Prova-ho amb FileZilla</h3>
+<h3>2.7 · Ara sí que és segur</h3>
+<div class="role-box all">
+<span class="role-label all">La teva màquina · FileZilla</span>
+<p>Compara-ho amb l'A1: allà FileZilla et feia triar <strong>«FTP pla (insegur)»</strong>. Ara el protocol és <strong>SFTP</strong>: la connexió va per SSH i l'usuari, la contrasenya i els fitxers viatgen <strong>xifrats</strong>. Per a tu, a FileZilla, la feina és exactament la mateixa.</p>
+</div>
+<h3>2.8 · En acabar</h3>
 <div class="role-box all">
 <span class="role-label all">La teva màquina</span>
-<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash</span></div><pre><code>sudo apt install -y filezilla</code></pre></div>
-<p>➜ Instal·la FileZilla (si ja el tens, no passa res).</p>
-<p>A la barra de connexió ràpida de dalt omple:</p>
-<table><thead><tr><th>Camp</th><th>Valor</th></tr></thead><tbody><tr><td>Amfitrió</td><td><code>sftp://localhost</code> (amb el prefix <code>sftp://</code>!)</td></tr><tr><td>Nom d'usuari</td><td><code>anna</code></td></tr><tr><td>Contrasenya</td><td><code>anna123</code></td></tr><tr><td>Port</td><td><code>2222</code></td></tr></tbody></table>
-<p>Fes <strong>Connexió ràpida</strong>. FileZilla et mostrarà la <strong>clau de l'amfitrió</strong> (l'empremta del servidor SSH): accepta-la.</p>
-<div class="check"><span class="check-title">🔎 Comprova-ho a FileZilla</span><p>Al registre ha de sortir <code>Connected to localhost</code>. Entra a <code>pujades</code>, arrossega-hi un fitxer des de l'esquerra i comprova al terminal que apareix a <code>~/sftp/dades</code>.</p></div>
-</div>
-<h3>2.8 · Ara sí que és segur</h3>
-<div class="role-box all">
-<span class="role-label all">La teva màquina</span>
-<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash</span></div><pre><code>sudo apt install -y tcpdump</code></pre></div>
-<p>➜ Instal·la <code>tcpdump</code>, que mostra el trànsit de xarxa.</p>
-<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash</span></div><pre><code>sudo tcpdump -i lo -A port 2222</code></pre></div>
-<p>➜ Mostra en text el que passa pel port 2222 de la màquina (<code>lo</code> és la targeta interna de <code>localhost</code>). Deixa-ho en marxa i, <strong>en un altre terminal</strong>, connecta't amb <code>sftp -P 2222 anna@localhost</code>.</p>
-<p>Només hi reconeixeràs una línia, <code>SSH-2.0-OpenSSH...</code>, que és la presentació del servidor. La resta són caràcters sense sentit: la contrasenya i els fitxers van <strong>xifrats</strong>. Compara-ho amb l'FTP de l'A1, on es llegia <code>PASS</code>. Prem <code>Ctrl+C</code> per aturar <code>tcpdump</code>.</p>
-</div>
-<h3>2.9 · Documenta el servei</h3>
-<div class="role-box all">
-<span class="role-label all">La teva màquina</span>
-<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash</span></div><pre><code>nano ~/sftp/README.md</code></pre></div>
-<p>➜ Escriu-hi la documentació del servei, amb aquest esquema:</p>
-<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">~/sftp/README.md</span></div><pre><code># Servei SFTP amb Docker
-
-## Com s'engega i s'atura
-(ordres i des de quina carpeta)
-
-## compose.yaml
-(què fa cada línia: imatge, ports, volums, command)
-
-## Usuaris
-| usuari | UID | carpeta al contenidor | carpeta a la màquina | permís |
-
-## Proves fetes
-(sftp, FileZilla, tcpdump: què has vist)
-
-## Incidències
-(error trobat i com l'has resolt)</code></pre></div>
-</div>
-<h3>2.10 · En acabar</h3>
-<div class="role-box all">
-<span class="role-label all">La teva màquina</span>
-<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash</span></div><pre><code>sudo docker compose down</code></pre></div>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash</span></div><pre><code>cd ~/sftp
+sudo docker compose down</code></pre></div>
 <p>➜ Atura i esborra el contenidor. Els fitxers de <code>~/sftp/dades</code> es queden: amb <code>sudo docker compose up -d</code> el tornes a aixecar i hi seran.</p>
 </div>
 </section>
 <section>
 <div class="sec-head"><span class="sec-num">3</span><h2>Comprova que ho tens tot</h2></div>
-<ul class="steps-done"><li><code>sudo docker compose ps</code> mostra el servei <code>sftp</code> <code>Up</code> amb el port <code>2222-&gt;22</code>.</li><li>Amb <code>sftp -P 2222 anna@localhost</code> puges i baixes fitxers de <code>pujades</code>.</li><li>FileZilla es connecta amb <code>sftp://localhost</code> al port 2222.</li><li>Els fitxers pujats apareixen a <code>~/sftp/dades</code>.</li><li>Amb <code>tcpdump</code> no es llegeix la contrasenya.</li><li>Tens <code>~/sftp/README.md</code> amb la documentació.</li></ul>
+<ul class="steps-done"><li><code>sudo docker compose ps</code> mostra el servei <code>sftp</code> <code>Up</code> amb el port <code>2222-&gt;22</code>.</li><li>FileZilla es connecta amb el protocol <strong>SFTP</strong> a <code>localhost</code>, port <code>2222</code>.</li><li>Puges i baixes fitxers de <code>pujades</code>.</li><li>Els fitxers pujats apareixen a <code>~/sftp/dades</code>.</li><li>Saps explicar la diferència entre FTP i SFTP.</li></ul>
 </section>
 <section>
 <div class="sec-head"><span class="sec-num">4</span><h2>Repte</h2></div>
 <div class="challenge">
-<p>Fes-ho tu sol: dos usuaris al mateix servei, que comparteixen la mateixa carpeta <code>dades</code>:</p>
-<ul><li>Un usuari amb <strong>el teu nom</strong> (UID <code>1001</code>) que hi pot <strong>llegir i escriure</strong>.</li><li>Un usuari <code>visitant</code> (UID <code>1002</code>) que la veu però <strong>només la pot llegir</strong>. Pista: als volums, afegir <code>:ro</code> al final (<em>read only</em>) fa que la carpeta sigui només de lectura dins del contenidor.</li><li>Demostra-ho: el teu usuari puja un fitxer; <code>visitant</code> el pot baixar amb <code>get</code>, però quan prova <code>put</code> rep <code>Permission denied</code>.</li><li>Actualitza la taula d'usuaris del <code>README.md</code>.</li></ul>
-<div class="check"><span class="check-title">🔎 Com sé que ho tinc bé?</span><p>Com a <code>visitant</code>, <code>get</code> funciona i <code>put</code> falla amb <code>Permission denied</code> (segons la versió, també pot dir <code>Failure</code>): la carpeta és només de lectura.</p></div>
+<p>Fes-ho tu sol: dos usuaris al mateix servei, que comparteixen la carpeta <code>dades</code>:</p>
+<ul><li>Un usuari amb <strong>el teu nom</strong> (UID <code>1001</code>) que hi pot <strong>llegir i escriure</strong>.</li><li>Un usuari <code>visitant</code> (UID <code>1002</code>) que la veu però <strong>només la pot llegir</strong>. Pista: als volums, afegir <code>:ro</code> al final (<em>read only</em>) fa que la carpeta sigui només de lectura dins del contenidor.</li><li>Crea un lloc a FileZilla per a cada usuari i demostra-ho: el teu usuari puja un fitxer; <code>visitant</code> el pot baixar, però no en pot pujar cap.</li></ul>
+<div class="check"><span class="check-title">🔎 Com sé que ho tinc bé?</span><p>Amb <code>visitant</code>, baixar funciona. Pujar falla: al registre surt un error de permís (<em>permission denied</em>) i el fitxer queda a <strong>Transferències fallides</strong>.</p></div>
 <details class="solution"><summary>Veure solució guiada</summary><div class="sol-body">
-<p>Exemple amb l'usuària <strong>Laura</strong>. A <code>~/sftp/compose.yaml</code>:</p>
+<p>Exemple amb l'usuària <strong>laura</strong>. Canvia <code>~/sftp/compose.yaml</code>:</p>
 <div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">~/sftp/compose.yaml</span></div><pre><code>services:
   sftp:
     image: atmoz/sftp
@@ -332,25 +277,17 @@
       - ./dades:/home/laura/pujades
       - ./dades:/home/visitant/pujades:ro   <span class="c"># la mateixa carpeta, només lectura</span>
     command: laura:laura123:1001 visitant:visitant123:1002</code></pre></div>
-<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash</span></div><pre><code>sudo docker compose up -d</code></pre></div>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash</span></div><pre><code>cd ~/sftp
+sudo docker compose up -d</code></pre></div>
 <p>➜ Compose detecta el canvi i recrea el contenidor.</p>
-<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash</span></div><pre><code>ssh-keygen -R "[localhost]:2222"</code></pre></div>
-<p>➜ El contenidor nou té una clau nova: esborrem l'antiga perquè <code>sftp</code> no es queixi.</p>
-<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash</span></div><pre><code>sftp -P 2222 laura@localhost</code></pre></div>
-<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">sftp</span></div><pre><code>cd pujades
-put /etc/os-release
-bye</code></pre></div>
-<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash</span></div><pre><code>sftp -P 2222 visitant@localhost</code></pre></div>
-<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">sftp</span></div><pre><code>cd pujades
-get os-release
-put /etc/hostname     <span class="c"># Permission denied</span>
-bye</code></pre></div>
+<p>A FileZilla, al Gestor de llocs, duplica <code>sftp-docker</code> dues vegades: un lloc amb l'usuari <code>laura</code> i un altre amb <code>visitant</code>. En connectar, FileZilla avisarà que <strong>la clau de l'amfitrió ha canviat</strong>: és normal, perquè el contenidor és nou. Accepta-la.</p>
+<p>Amb <code>laura</code>, puja un fitxer a <code>pujades</code>. Amb <code>visitant</code>, baixa'l (funciona) i prova de pujar-ne un altre (falla).</p>
 </div></details>
 </div>
 </section>
 <section>
 <div class="sec-head"><span class="sec-num">5</span><h2>Si alguna cosa falla</h2></div>
-<table><thead><tr><th>Problema</th><th>Solució</th></tr></thead><tbody><tr><td><code>put</code> dona <em>Permission denied</em> amb <code>anna</code></td><td>La carpeta <code>dades</code> és de <code>root</code>. Fes <code>sudo chown -R 1001:1001 dades</code> des de <code>~/sftp</code>.</td></tr><tr><td><code>no configuration file provided: not found</code></td><td>No ets a la carpeta del <code>compose.yaml</code>. Fes <code>cd ~/sftp</code>.</td></tr><tr><td><code>No such container: sftp</code></td><td><code>sftp</code> és el nom del <strong>servei</strong>. El contenidor es diu <code>aea4-sftp</code>: fes <code>sudo docker logs aea4-sftp</code>, o bé <code>sudo docker compose logs sftp</code>.</td></tr><tr><td><code>docker: 'compose' is not a docker command</code></td><td>Falta Docker Compose. Instal·la'l amb <code>sudo apt install -y docker-compose</code>.</td></tr><tr><td><code>up</code> dona un error de YAML</td><td>Revisa el sagnat de <code>compose.yaml</code>: espais, no tabuladors, exactament com a l'exemple.</td></tr><tr><td>FileZilla es connecta però per FTP i falla</td><td>Has escrit <code>localhost</code> sense el prefix. Ha de ser <code>sftp://localhost</code> i port <code>2222</code>.</td></tr><tr><td><em>WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED</em></td><td>Has recreat el contenidor i té una clau nova. Fes <code>ssh-keygen -R "[localhost]:2222"</code> i torna a connectar.</td></tr><tr><td><em>port is already allocated</em></td><td>Un altre programa fa servir el 2222. Canvia el port de fora al <code>compose.yaml</code> (per exemple <code>"2223:22"</code>) i connecta't a aquest.</td></tr></tbody></table>
+<table><thead><tr><th>Problema</th><th>Solució</th></tr></thead><tbody><tr><td>FileZilla no pot pujar fitxers (<em>permission denied</em>) amb <code>anna</code></td><td>La carpeta <code>dades</code> és de <code>root</code>. Fes <code>sudo chown 1001:1001 dades</code> des de <code>~/sftp</code>.</td></tr><tr><td>FileZilla diu <em>Connection refused</em></td><td>El contenidor no està engegat. Fes <code>sudo docker compose ps</code> des de <code>~/sftp</code> i, si no surt <code>Up</code>, <code>sudo docker compose up -d</code>.</td></tr><tr><td>FileZilla es connecta però dona errors estranys</td><td>Has triat el protocol FTP. Al Gestor de llocs, posa <strong>SFTP</strong> i port <code>2222</code>.</td></tr><tr><td>FileZilla avisa que la clau de l'amfitrió ha canviat</td><td>Has recreat el contenidor i té una clau nova. És normal en aquesta pràctica: accepta-la.</td></tr><tr><td><code>no configuration file provided: not found</code></td><td>No ets a la carpeta del <code>compose.yaml</code>. Fes <code>cd ~/sftp</code>.</td></tr><tr><td><code>up</code> dona un error de YAML</td><td>Revisa el sagnat de <code>compose.yaml</code>: espais, no tabuladors, exactament com a l'exemple.</td></tr><tr><td><em>port is already allocated</em></td><td>Un altre programa fa servir el 2222. Canvia el port de fora al <code>compose.yaml</code> (per exemple <code>"2223:22"</code>) i posa'l també a FileZilla.</td></tr></tbody></table>
 </section>
 
   <footer>

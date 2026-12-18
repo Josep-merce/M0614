@@ -138,23 +138,23 @@
   <header>
     <span class="badge">AEA4 · A1.0</span>
     <span class="eyebrow">M0614 · Linux · Debian 13</span>
-    <h1>Prepara les tres màquines: <span class="code">noms, IP fixes i SSH</span></h1>
-    <p class="lede">Muntaràs l'escenari de l'AEA4: tres màquines Debian 13 (client, administrador i servidor) connectades per una xarxa interna amb IP fixes, i l'accés per SSH al servidor.</p>
+    <h1>Prepara les tres màquines: <span class="code">noms, IP i SSH</span></h1>
+    <p class="lede">Deixaràs a punt l'escenari de l'AEA4: tres màquines Debian 13 (client, administrador i servidor) que es troben pel nom, i l'accés per SSH al servidor.</p>
     <div class="meta"><span class="pill">RA <strong>RA4</strong></span><span class="pill">Activitat de <strong>preparació</strong></span><span class="pill">3 màquines</span><span class="pill">Part <strong>1 de 3</strong> de l'A1</span></div>
   </header>
 
   <div class="rule"></div>
 <section>
 <div class="sec-head"><span class="sec-num">0</span><h2>Què faràs</h2></div>
-<ul><li>Posar un <strong>nom</strong> a cada màquina perquè sàpigues sempre on ets.</li><li>Posar una <strong>IP fixa</strong> a la targeta interna de cada màquina.</li><li>Fer que les màquines es trobin pel <strong>nom</strong>, no només per la IP.</li><li>Instal·lar <strong>SSH</strong> al servidor i entrar-hi des de l'administrador.</li></ul>
+<ul><li>Posar un <strong>nom</strong> i una <strong>IP fixa</strong> a cada màquina.</li><li>Fer que les màquines es trobin pel <strong>nom</strong>.</li><li>Entrar al servidor per <strong>SSH</strong> des de l'administrador.</li></ul>
 <h3>Què necessites</h3>
-<ul><li>Tres màquines <strong>Debian 13</strong> a IsardVDI, cadascuna amb dues targetes de xarxa: <em>default</em> (Internet) i <em>interna</em>. El client ha de tenir escriptori (farem servir FileZilla).</li><li>Saber fer servir <code>sudo</code> i <code>nano</code>.</li></ul>
-<div class="callout tip"><span class="ico">🔗</span><p>L'A1 té tres parts <strong>seguides</strong>: A1.0 → A1.1 → A1.2. Cada part continua sobre el que has fet a l'anterior, així que <strong>no esborris les màquines</strong> en acabar.</p></div>
+<ul><li>Tres màquines <strong>Debian 13</strong> a IsardVDI, cadascuna amb dues targetes de xarxa: <em>default</em> (Internet) i <em>interna</em>. El client ha de tenir escriptori (hi farem servir FileZilla i el navegador).</li></ul>
+<div class="callout tip"><span class="ico">🔗</span><p>L'A1 té tres parts <strong>seguides</strong>: A1.0 → A1.1 → A1.2. Cada part continua sobre l'anterior: <strong>no esborris les màquines</strong> en acabar.</p></div>
 </section>
 <section>
 <div class="sec-head"><span class="sec-num">1</span><h2>Les tres màquines</h2></div>
-<p>A l'AEA4 muntarem un <strong>servidor de fitxers</strong>: una màquina on els usuaris pugen i baixen fitxers des d'una altra. Cada màquina té una feina:</p>
-<table class="machines"><thead><tr><th>Màquina</th><th>Nom</th><th>IP interna</th><th>Què hi farem</th></tr></thead><tbody><tr><td><strong>Client</strong></td><td><code>client</code></td><td><code>192.168.1.30</code></td><td>Connectar-se al servidor amb <code>lftp</code> (terminal) i FileZilla (gràfic).</td></tr><tr><td><strong>Administrador</strong></td><td><code>admin</code></td><td><code>192.168.1.20</code></td><td>Entrar per SSH al servidor per configurar-lo.</td></tr><tr><td><strong>Servidor FTP</strong></td><td><code>servidor</code></td><td><code>192.168.1.10</code></td><td>El servidor de fitxers <strong>vsftpd</strong> (A1.1 i A1.2).</td></tr></tbody></table>
+<p>A l'AEA4 muntarem un servidor on <strong>publicarem una web pujant-hi els fitxers</strong>. Cada màquina té una feina:</p>
+<table class="machines"><thead><tr><th>Màquina</th><th>Nom</th><th>IP interna</th><th>Què hi farem</th></tr></thead><tbody><tr><td><strong>Client</strong></td><td><code>client</code></td><td><code>192.168.1.30</code></td><td>Pujar la web amb <strong>FileZilla</strong> i mirar-la al navegador.</td></tr><tr><td><strong>Administrador</strong></td><td><code>admin</code></td><td><code>192.168.1.20</code></td><td>Entrar per SSH al servidor per configurar-lo.</td></tr><tr><td><strong>Servidor</strong></td><td><code>servidor</code></td><td><code>192.168.1.10</code></td><td>Apache (la web) i vsftpd (FTP).</td></tr></tbody></table>
 <figure class="netfig">
 <svg viewBox="0 0 820 400" role="img" aria-label="Tres màquines Debian 13: client 192.168.1.30, servidor 192.168.1.10 i admin 192.168.1.20. Totes surten a Internet per enp1s0 i es connecten per enp2s0 a la xarxa interna 192.168.1.0/24.">
 <ellipse cx="410" cy="44" rx="90" ry="28" fill="#EDF1F6" stroke="#D6DEE8"/>
@@ -164,7 +164,7 @@
 <rect x="40" y="150" width="190" height="30" rx="12" fill="#1D4E89"/>
 <rect x="40" y="168" width="190" height="12" fill="#1D4E89"/>
 <text x="135" y="170" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-weight="600" font-size="14" fill="#FFFFFF">client</text>
-<text x="135" y="206" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.5" fill="#5A6677">lftp · FileZilla</text>
+<text x="135" y="206" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.5" fill="#5A6677">FileZilla · navegador</text>
 <text x="135" y="232" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="600" font-size="14" fill="#1A2230">192.168.1.30</text>
 <text x="135" y="251" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#9aa4b2">enp2s0 · interna</text>
 </g>
@@ -176,7 +176,7 @@
 <rect x="315" y="150" width="190" height="30" rx="12" fill="#0F6E56"/>
 <rect x="315" y="168" width="190" height="12" fill="#0F6E56"/>
 <text x="410" y="170" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-weight="600" font-size="14" fill="#FFFFFF">servidor</text>
-<text x="410" y="206" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.5" fill="#5A6677">vsftpd · servidor FTP</text>
+<text x="410" y="206" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.5" fill="#5A6677">Apache · vsftpd</text>
 <text x="410" y="232" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="600" font-size="14" fill="#1A2230">192.168.1.10</text>
 <text x="410" y="251" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#9aa4b2">enp2s0 · interna</text>
 </g>
@@ -206,79 +206,58 @@
 </section>
 <section>
 <div class="sec-head"><span class="sec-num">2</span><h2>Pas a pas</h2></div>
-<div class="callout tip"><span class="ico">💡</span><p>Cada pas ve dins d'una <strong>capsa de color</strong> que diu a quina màquina l'has de fer: <span class="legend"><span><span class="sw" style="background:var(--client-bg);border-color:var(--client-border)"></span>Client</span><span><span class="sw" style="background:var(--admin-bg);border-color:var(--admin-border)"></span>Administrador</span><span><span class="sw" style="background:var(--server-bg);border-color:var(--server-border)"></span>Servidor FTP</span><span><span class="sw" style="background:var(--slate-soft);border-color:var(--hairline)"></span>Diverses màquines</span></span>.</p></div>
-<h3>2.1 · Posa nom a cada màquina</h3>
+<div class="callout tip"><span class="ico">💡</span><p>Cada pas ve dins d'una <strong>capsa de color</strong> que diu a quina màquina l'has de fer: <span class="legend"><span><span class="sw" style="background:var(--client-bg);border-color:var(--client-border)"></span>Client</span><span><span class="sw" style="background:var(--admin-bg);border-color:var(--admin-border)"></span>Administrador</span><span><span class="sw" style="background:var(--server-bg);border-color:var(--server-border)"></span>Servidor</span><span><span class="sw" style="background:var(--slate-soft);border-color:var(--hairline)"></span>Diverses màquines</span></span>.</p></div>
+<h3>2.1 · Posa el nom i la IP</h3>
 <div class="role-box all">
-<span class="role-label all">Totes les màquines · cadascuna amb el seu nom</span>
-<p>Totes les màquines d'IsardVDI surten amb el mateix nom i és fàcil equivocar-se. Posa a cada una el seu nom de la taula: <code>client</code>, <code>admin</code> o <code>servidor</code>. Exemple per a la màquina <strong>servidor</strong>:</p>
+<span class="role-label all">Totes les màquines · cadascuna amb els seus valors</span>
+<p>Fes aquest pas a les tres màquines, canviant el nom i la IP segons la taula de dalt. Exemple per al <strong>servidor</strong>:</p>
 <div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash</span></div><pre><code>sudo hostnamectl set-hostname servidor</code></pre></div>
-<p>➜ Canvia el nom de la màquina a <code>servidor</code>.</p>
-<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash</span></div><pre><code>sudo nano /etc/hosts</code></pre></div>
-<p>➜ Obre la llista de noms de la màquina. Busca la línia que comença per <code>127.0.1.1</code> i canvia el nom antic pel nou:</p>
-<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">/etc/hosts</span></div><pre><code>127.0.1.1   servidor        <span class="c"># abans hi deia el nom antic</span></code></pre></div>
-<p>Desa (<code>Ctrl+O</code>, <code>Enter</code>) i surt (<code>Ctrl+X</code>). Tanca el terminal i obre'n un de nou: el <em>prompt</em> ja dirà <code>isard@servidor</code>.</p>
-</div>
-<h3>2.2 · Posa la IP fixa a la targeta interna</h3>
-<div class="role-box all">
-<span class="role-label all">Totes les màquines · exemple: servidor</span>
-<p>Debian 13 amb escriptori gestiona la xarxa amb <strong>NetworkManager</strong>. L'ordre per configurar-lo des del terminal és <code>nmcli</code>.</p>
-<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash</span></div><pre><code>nmcli device status</code></pre></div>
-<p>➜ Llista les targetes de xarxa. Hi ha d'haver <code>enp1s0</code> (Internet) i <code>enp2s0</code> (interna). Si els noms són diferents, fes servir el de la targeta interna a les ordres següents.</p>
+<p>➜ Posa nom a la màquina: <code>servidor</code>, <code>admin</code> o <code>client</code>.</p>
 <div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash</span></div><pre><code>sudo nmcli connection add type ethernet ifname enp2s0 con-name interna ipv4.method manual ipv4.addresses 192.168.1.10/24</code></pre></div>
-<p>➜ Crea una connexió anomenada <code>interna</code> per a la targeta <code>enp2s0</code> amb IP fixa. Canvia la IP per la de la teva màquina: servidor <code>.10</code>, admin <code>.20</code>, client <code>.30</code>.</p>
+<p>➜ Posa la IP fixa a la targeta interna (<code>enp2s0</code>): servidor <code>.10</code>, admin <code>.20</code>, client <code>.30</code>.</p>
 <div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash</span></div><pre><code>sudo nmcli connection up interna</code></pre></div>
 <p>➜ Activa la connexió. Ha de dir <em>Connection successfully activated</em>.</p>
-<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash</span></div><pre><code>ip a show enp2s0</code></pre></div>
-<p>➜ Ha de sortir la línia <code>inet 192.168.1.10/24</code> (o la IP de la màquina on ets).</p>
+<div class="callout warn"><span class="ico">⚠️</span><p>No toquis <code>enp1s0</code>: és la que et dona Internet. Si la targeta interna no es diu <code>enp2s0</code>, mira'n el nom amb <code>nmcli device status</code>.</p></div>
 </div>
-<div class="callout warn"><span class="ico">⚠️</span><p>No toquis <code>enp1s0</code>: és la que et dona Internet per instal·lar paquets.</p></div>
-<h3>2.3 · Fes que les màquines es trobin pel nom</h3>
+<h3>2.2 · Fes que es trobin pel nom</h3>
 <div class="role-box all">
 <span class="role-label all">Totes les màquines · a les tres</span>
 <div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash</span></div><pre><code>sudo nano /etc/hosts</code></pre></div>
-<p>➜ Afegeix al final aquestes tres línies. Així pots escriure <code>servidor</code> en lloc de <code>192.168.1.10</code>:</p>
-<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">/etc/hosts</span></div><pre><code>192.168.1.10   servidor   ftp.aea4.local
+<p>➜ Obre la llista de noms. Canvia el nom de la línia <code>127.0.1.1</code> pel de la màquina on ets i afegeix al final les tres línies de les màquines:</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">/etc/hosts</span></div><pre><code>127.0.1.1      servidor                          <span class="c"># el nom d'aquesta màquina</span>
+
+192.168.1.10   servidor   ftp.aea4.local   www.aea4.local
 192.168.1.20   admin
 192.168.1.30   client</code></pre></div>
-<p>El nom <code>ftp.aea4.local</code> és el que farà servir el client per connectar-se al servidor FTP, com si fos un domini de veritat.</p>
-</div>
-<h3>2.4 · Comprova que les màquines es veuen</h3>
-<div class="role-box admin">
-<span class="role-label admin">Administrador</span>
-<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — admin</span></div><pre><code>ping -c 3 servidor</code></pre></div>
-<p>➜ Envia 3 paquets de prova al servidor pel nom. Si reps respostes (<code>0% packet loss</code>), la xarxa i els noms funcionen.</p>
+<p>Desa (<code>Ctrl+O</code>, <code>Enter</code>) i surt (<code>Ctrl+X</code>). Tanca el terminal i obre'n un de nou: el <em>prompt</em> ja dirà el nom nou. Al servidor li hem donat dos noms més: <code>ftp.aea4.local</code> per pujar fitxers i <code>www.aea4.local</code> per veure la web.</p>
 </div>
 <div class="role-box client">
 <span class="role-label client">Client</span>
-<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — client</span></div><pre><code>ping -c 3 ftp.aea4.local</code></pre></div>
-<p>➜ El client també ha de trobar el servidor pel nom <code>ftp.aea4.local</code>.</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — client</span></div><pre><code>ping -c 3 www.aea4.local</code></pre></div>
+<p>➜ Si surt <code>0% packet loss</code>, el client troba el servidor pel nom. ✔</p>
 </div>
-<h3>2.5 · Instal·la SSH al servidor</h3>
+<h3>2.3 · Entra al servidor per SSH</h3>
 <div class="role-box server">
 <span class="role-label server">Servidor · a la mateixa màquina</span>
-<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — servidor</span></div><pre><code>sudo apt update</code></pre></div>
-<p>➜ Actualitza la llista de paquets.</p>
-<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — servidor</span></div><pre><code>sudo apt install -y openssh-server</code></pre></div>
-<p>➜ Instal·la el servidor SSH, que permet entrar a la màquina des d'una altra. Si ja hi era, no passa res.</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — servidor</span></div><pre><code>sudo apt update
+sudo apt install -y openssh-server</code></pre></div>
+<p>➜ Instal·la el servidor SSH, que permet entrar a la màquina des d'una altra.</p>
 </div>
-<h3>2.6 · Entra per SSH des de l'administrador</h3>
 <div class="role-box admin">
 <span class="role-label admin">Administrador</span>
 <div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — admin</span></div><pre><code>ssh isard@servidor</code></pre></div>
-<p>➜ Entra al <strong>servidor</strong>. El primer cop escriu <code>yes</code> i després la contrasenya de l'usuari <code>isard</code>. El <em>prompt</em> passarà a <code>isard@servidor</code>.</p>
-<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — admin → servidor (SSH)</span></div><pre><code>exit</code></pre></div>
-<p>➜ Surt del servidor i tornes a l'admin.</p>
+<p>➜ El primer cop escriu <code>yes</code> i després la contrasenya d'<code>isard</code>. El <em>prompt</em> passa a <code>isard@servidor</code>. Surt amb <code>exit</code>.</p>
 </div>
-<div class="callout switch"><span class="ico">💻→</span><p>A partir d'ara, <strong>el servidor es configura sempre des de l'admin per SSH</strong>. Mira sempre el <em>prompt</em> abans d'escriure: <code>isard@admin</code>, <code>isard@servidor</code> o <code>isard@client</code> et diu on s'executarà l'ordre.</p></div>
-<div class="state"><span class="state-title">Què tens ara · final de l'A1.0</span><ol><li class="new">3 màquines amb nom</li><li class="new">IP fixes 192.168.1.x</li><li class="new">noms a /etc/hosts</li><li class="new">SSH admin → servidor</li></ol><p>A l'A1.1 instal·laràs el servidor FTP sobre aquesta xarxa.</p></div>
+<div class="callout switch"><span class="ico">💻→</span><p>A partir d'ara, <strong>el servidor es configura des de l'admin per SSH</strong>. Mira sempre el <em>prompt</em> abans d'escriure: et diu a quina màquina ets.</p></div>
+<div class="state"><span class="state-title">Què tens ara · final de l'A1.0</span><ol><li class="new">3 màquines amb nom</li><li class="new">IP fixes 192.168.1.x</li><li class="new">noms a /etc/hosts</li><li class="new">SSH admin → servidor</li></ol><p>A l'A1.1 instal·laràs Apache i el servidor FTP.</p></div>
 </section>
 <section>
 <div class="sec-head"><span class="sec-num">3</span><h2>Comprova que ho tens tot</h2></div>
-<ul class="steps-done"><li>Cada màquina té el seu nom: el <em>prompt</em> diu <code>client</code>, <code>admin</code> o <code>servidor</code>.</li><li><code>ip a show enp2s0</code> mostra la IP correcta a cada màquina.</li><li>Des de l'admin, <code>ping -c 3 servidor</code> respon.</li><li>Des del client, <code>ping -c 3 ftp.aea4.local</code> respon.</li><li>Des de l'admin entres per SSH al servidor amb <code>ssh isard@servidor</code>.</li></ul>
+<ul class="steps-done"><li>El <em>prompt</em> de cada màquina diu <code>client</code>, <code>admin</code> o <code>servidor</code>.</li><li>Des del client, <code>ping -c 3 www.aea4.local</code> respon.</li><li>Des de l'admin, <code>ssh isard@servidor</code> entra al servidor.</li></ul>
 </section>
 <section>
 <div class="sec-head"><span class="sec-num">4</span><h2>Si alguna cosa falla</h2></div>
-<table><thead><tr><th>Problema</th><th>Solució</th></tr></thead><tbody><tr><td><code>nmcli: command not found</code></td><td>La màquina no té NetworkManager. Edita <code>/etc/network/interfaces</code> i afegeix al final <code>auto enp2s0</code>, <code>iface enp2s0 inet static</code> i <code>    address 192.168.1.10/24</code> (tres línies). Després, <code>sudo systemctl restart networking</code>.</td></tr><tr><td><code>nmcli</code> diu que el dispositiu no existeix</td><td>La targeta interna té un altre nom. Mira'l amb <code>nmcli device status</code> i torna a fer l'ordre amb aquest nom.</td></tr><tr><td><code>ping</code> per nom diu <em>Name or service not known</em></td><td>Falta la línia del servidor a <code>/etc/hosts</code> d'aquella màquina (pas 2.3).</td></tr><tr><td><code>ping</code> per IP no respon</td><td>Comprova amb <code>ip a show enp2s0</code> que les dues màquines tenen la IP. Si no, repeteix el pas 2.2.</td></tr><tr><td><code>sudo</code> diu <em>unable to resolve host</em></td><td>No has canviat el nom a la línia <code>127.0.1.1</code> de <code>/etc/hosts</code> (pas 2.1).</td></tr><tr><td><code>ssh</code> diu <em>Connection refused</em></td><td>No has instal·lat <code>openssh-server</code> al servidor (pas 2.5).</td></tr></tbody></table>
+<table><thead><tr><th>Problema</th><th>Solució</th></tr></thead><tbody><tr><td><code>ping</code> diu <em>Name or service not known</em></td><td>Falta la línia del servidor a <code>/etc/hosts</code> d'aquella màquina (pas 2.2).</td></tr><tr><td><code>ping</code> no respon</td><td>Mira amb <code>ip a show enp2s0</code> que les dues màquines tenen la IP. Si no, repeteix el pas 2.1.</td></tr><tr><td><code>sudo</code> diu <em>unable to resolve host</em></td><td>No has canviat el nom de la línia <code>127.0.1.1</code> de <code>/etc/hosts</code>.</td></tr><tr><td><code>ssh</code> diu <em>Connection refused</em></td><td>Falta instal·lar <code>openssh-server</code> al servidor.</td></tr></tbody></table>
 </section>
 
   <footer>
