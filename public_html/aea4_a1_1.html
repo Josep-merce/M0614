@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AEA4·A1.1 — vsftpd: usuaris, grups i permisos · M0614</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F6F8FB;--surface:#FFFFFF;--ink:#1A2230;--muted:#5A6677;--hairline:#E3E8EF;
+    --accent:#E07B1E;--accent-soft:#FBEFE0;--slate-soft:#EDF1F6;--slate-ink:#3A4658;
+    --admin-bg:#FBEFE0;--admin-border:#F1D7B4;--admin-ink:#A85610;
+    --server-bg:#E1F5EE;--server-border:#9FE1CB;--server-ink:#0F6E56;
+    --client-bg:#E8EFFC;--client-border:#BBD3F0;--client-ink:#1D4E89;
+    --display:"Space Grotesk",-apple-system,BlinkMacSystemFont,sans-serif;
+    --body:"Inter",-apple-system,BlinkMacSystemFont,sans-serif;
+    --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:var(--body);color:var(--ink);background:var(--bg);line-height:1.6;-webkit-font-smoothing:antialiased;padding:clamp(1.5rem,5vw,4.5rem) clamp(1.25rem,5vw,3rem) 3rem}
+  .wrap{max-width:1080px;margin:0 auto}
+
+  .back{font-family:var(--mono);font-size:.78rem;color:var(--muted);text-decoration:none;display:inline-flex;align-items:center;gap:.4rem;margin-bottom:1.4rem;transition:color .2s ease}
+  .back:hover{color:var(--accent)}
+  .back .arrow{transition:transform .22s ease}
+  .back:hover .arrow{transform:translateX(-3px)}
+
+  .eyebrow{font-family:var(--mono);font-size:.74rem;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);display:inline-flex;align-items:center;gap:.55rem}
+  .eyebrow::before{content:"";width:1.6rem;height:2px;background:var(--accent);display:inline-block}
+  .badge{font-family:var(--mono);font-weight:600;font-size:.8rem;letter-spacing:.04em;color:#fff;background:var(--ink);padding:.32rem .6rem;border-radius:7px;display:inline-block;margin-bottom:1rem}
+  h1{font-family:var(--display);font-weight:700;font-size:clamp(1.7rem,4.4vw,2.6rem);letter-spacing:-.02em;line-height:1.08;margin:.5rem 0 0}
+  h1 .code{color:var(--accent)}
+  .lede{color:var(--muted);font-size:clamp(1rem,1.6vw,1.15rem);max-width:62ch;margin-top:1.1rem}
+  .meta{margin-top:1.5rem;display:flex;flex-wrap:wrap;gap:.5rem .55rem;font-family:var(--mono);font-size:.78rem}
+  .pill{border:1px solid var(--hairline);background:var(--surface);color:var(--slate-ink);padding:.4rem .75rem;border-radius:999px}
+  .pill strong{color:var(--ink);font-weight:600}
+  .rule{height:1px;background:var(--hairline);margin:clamp(2rem,5vw,3rem) 0}
+
+  section{margin-top:clamp(2rem,4.5vw,3rem)}
+  .sec-head{display:flex;align-items:baseline;gap:.8rem;margin-bottom:1.1rem}
+  .sec-num{font-family:var(--mono);font-weight:600;font-size:1rem;color:#fff;background:var(--accent);min-width:2rem;height:2rem;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+  h2{font-family:var(--display);font-weight:600;font-size:clamp(1.3rem,2.6vw,1.7rem);letter-spacing:-.01em;line-height:1.2}
+  h3{font-family:var(--display);font-weight:600;font-size:1.1rem;margin:1.8rem 0 .7rem;letter-spacing:-.01em}
+  p{margin:.7rem 0;max-width:72ch}
+  ul,ol{margin:.7rem 0 .7rem 1.3rem;max-width:72ch}
+  li{margin:.4rem 0}
+  a{color:var(--accent)}
+  strong{font-weight:600;color:var(--ink)}
+  code{font-family:var(--mono);font-size:.86em;background:var(--slate-soft);color:var(--slate-ink);padding:.12rem .38rem;border-radius:5px}
+
+  .term{background:#1A2230;border-radius:12px;margin:1rem 0;overflow:hidden;border:1px solid #263042}
+  .term-bar{display:flex;align-items:center;gap:.45rem;padding:.6rem .9rem;background:#11161F;border-bottom:1px solid #263042}
+  .term-bar .dot{width:.7rem;height:.7rem;border-radius:50%}
+  .term-bar .r{background:#ff5f56}.term-bar .y{background:#ffbd2e}.term-bar .g{background:#27c93f}
+  .term-bar .t{font-family:var(--mono);font-size:.72rem;color:#7c8aa0;margin-left:.5rem}
+  .term pre{margin:0;padding:1rem 1.1rem;overflow-x:auto}
+  .term code{font-family:var(--mono);font-size:.84rem;background:none;color:#E6ECF5;padding:0;line-height:1.7}
+  .term .c{color:#7c8aa0}
+  .term .p{color:#E07B1E}
+
+  table{width:100%;border-collapse:collapse;margin:1.1rem 0;font-size:.92rem}
+  th,td{text-align:left;padding:.7rem .85rem;border:1px solid var(--hairline);vertical-align:top}
+  th{background:var(--slate-soft);font-family:var(--display);font-weight:600;color:var(--slate-ink)}
+  tbody tr:nth-child(even){background:#FAFBFC}
+
+  .callout{display:flex;gap:.8rem;padding:1rem 1.1rem;border-radius:12px;margin:1.1rem 0;border:1px solid;font-size:.93rem}
+  .callout .ico{font-size:1.1rem;flex-shrink:0;line-height:1.5}
+  .callout p{margin:0}
+  .callout.tip{background:var(--accent-soft);border-color:#F1D7B4}
+  .callout.warn{background:#FDECEC;border-color:#F4C7C7}
+  .callout.switch{background:#EAF1FB;border-color:#BBD3F0}
+  .callout.switch strong{color:#1D4E89}
+
+  .role-box{border-radius:12px;padding:1.1rem 1.3rem;margin:1.1rem 0;border:1px solid}
+  .role-box.admin{background:var(--admin-bg);border-color:var(--admin-border)}
+  .role-box.server{background:var(--server-bg);border-color:var(--server-border)}
+  .role-box.client{background:var(--client-bg);border-color:var(--client-border)}
+  .role-box.all{background:var(--slate-soft);border-color:var(--hairline)}
+  .role-box > *:first-child{margin-top:0}
+  .role-box > *:last-child{margin-bottom:0}
+  .role-label{font-family:var(--mono);font-size:.7rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;display:block;margin-bottom:.6rem}
+  .role-label.admin{color:var(--admin-ink)}
+  .role-label.server{color:var(--server-ink)}
+  .role-label.client{color:var(--client-ink)}
+  .role-label.all{color:var(--slate-ink)}
+
+  .legend{display:inline;font-size:.86rem;color:var(--slate-ink)}
+  .legend > span{display:inline-block;margin-right:1rem;white-space:nowrap}
+  .legend .sw{display:inline-block;width:.85rem;height:.85rem;border-radius:4px;margin-right:.4rem;vertical-align:-2px;border:1px solid rgba(0,0,0,.12)}
+
+  footer{margin-top:clamp(2.5rem,6vw,4rem);padding-top:1.5rem;border-top:1px solid var(--hairline);color:var(--muted);font-size:.82rem;font-family:var(--mono);letter-spacing:.01em}
+  @media (max-width:680px){table{font-size:.84rem}th,td{padding:.5rem .55rem}}
+  @media (prefers-reduced-motion:reduce){*{transition:none !important;scroll-behavior:auto}}
+
+  .netfig{background:var(--surface);border:1px solid var(--hairline);border-radius:14px;padding:1.2rem 1rem .8rem;margin:1.2rem 0}
+  .netfig svg{width:100%;height:auto;display:block}
+  .netfig figcaption{font-family:var(--mono);font-size:.74rem;color:var(--muted);text-align:center;margin-top:.4rem}
+
+  .check{background:#EAF1FB;border:1px solid #BBD3F0;border-left:5px solid #1D4E89;border-radius:12px;padding:.9rem 1.1rem;margin:1.1rem 0;font-size:.93rem}
+  .check .check-title{font-family:var(--display);font-weight:600;color:#1D4E89;display:block;margin-bottom:.35rem}
+  .check .url{font-family:var(--mono);font-size:.86rem;background:#fff;border:1px solid #BBD3F0;color:#1D4E89;padding:.2rem .5rem;border-radius:6px;display:inline-block;margin:.15rem 0 .45rem}
+  .check p{margin:.3rem 0}
+
+  .machines td:first-child{white-space:nowrap}
+  .steps-done{list-style:none;margin-left:0}
+  .steps-done li::before{content:"☐ ";color:var(--accent);font-weight:600}
+
+  /* AEA4: punt de partida i estat acumulat (A1 seguida) */
+  .start{background:var(--surface);border:1px dashed #C9D3DF;border-radius:12px;padding:1rem 1.2rem;margin:1.1rem 0;font-size:.93rem}
+  .start .start-title{font-family:var(--display);font-weight:600;display:block;margin-bottom:.3rem}
+  .start ul{margin:.4rem 0 0 1.2rem}
+  .state{background:var(--ink);color:#E6ECF5;border-radius:14px;padding:1.1rem 1.3rem;margin:1.6rem 0;font-size:.92rem}
+  .state .state-title{font-family:var(--mono);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);display:block;margin-bottom:.7rem}
+  .state ol{list-style:none;margin:0;display:flex;flex-wrap:wrap;gap:.5rem}
+  .state li{margin:0;background:#263042;border:1px solid #334055;border-radius:8px;padding:.35rem .65rem;font-family:var(--mono);font-size:.78rem}
+  .state li.new{background:var(--accent);border-color:var(--accent);color:#fff}
+  .state p{margin:.7rem 0 0;color:#AEB9C9;font-size:.85rem}
+
+  /* Repte i solució */
+  .challenge{background:var(--surface);border:1px solid var(--hairline);border-left:5px solid var(--accent);border-radius:12px;padding:1.1rem 1.3rem;margin:1.1rem 0}
+  .challenge > *:first-child{margin-top:0}
+  details.solution{margin:1.1rem 0;border:1px solid var(--admin-border);border-radius:12px;background:var(--surface);overflow:hidden}
+  details.solution summary{cursor:pointer;list-style:none;font-family:var(--mono);font-weight:600;font-size:.85rem;color:#fff;background:var(--accent);padding:.7rem 1.1rem;display:flex;align-items:center;gap:.5rem}
+  details.solution summary::-webkit-details-marker{display:none}
+  details.solution summary::before{content:"▸";transition:transform .2s ease}
+  details.solution[open] summary::before{transform:rotate(90deg)}
+  details.solution .sol-body{padding:.4rem 1.2rem 1rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <a class="back" href="aea4.html"><span class="arrow">←</span> Tornar a l'AEA4</a>
+
+  <header>
+    <span class="badge">AEA4 · A1.1</span>
+    <span class="eyebrow">M0614 · Linux · Debian 13</span>
+    <h1>Servidor FTP amb vsftpd: <span class="code">usuaris, grups i permisos</span></h1>
+    <p class="lede">Instal·laràs vsftpd al servidor, crearàs usuaris que només poden fer FTP, un grup amb una carpeta compartida, i ho provaràs des del client amb lftp.</p>
+    <div class="meta"><span class="pill">RA <strong>RA4</strong></span><span class="pill">CA <strong>4.1 · 4.2 · 4.7</strong></span><span class="pill">Màquina <strong>servidor</strong></span><span class="pill">Part <strong>2 de 3</strong> de l'A1</span></div>
+  </header>
+
+  <div class="rule"></div>
+<section>
+<div class="sec-head"><span class="sec-num">0</span><h2>Què faràs</h2></div>
+<ul><li>Instal·lar el servidor FTP <strong>vsftpd</strong> a la màquina servidor.</li><li>Crear <strong>usuaris</strong> que només poden fer FTP (no poden obrir un terminal).</li><li>Crear un <strong>grup</strong> i una carpeta compartida per al grup.</li><li><strong>Tancar</strong> els usuaris en una carpeta (chroot) i controlar qui pot entrar i escriure a cada lloc.</li><li>Provar-ho des del client amb <code>lftp</code>, un client FTP de terminal.</li></ul>
+<h3>Què necessites</h3>
+<div class="start"><span class="start-title">🧩 Punt de partida: has fet l'A1.0</span><ul><li>Des de l'admin, <code>ssh isard@servidor</code> funciona.</li><li>Des del client, <code>ping -c 3 ftp.aea4.local</code> respon.</li><li>Si alguna cosa no va, torna a l'<a href="aea4_a1_0.html">A1.0</a> abans de continuar.</li></ul>
+</div>
+</section>
+<section>
+<div class="sec-head"><span class="sec-num">1</span><h2>Què és un servidor FTP</h2></div>
+<p><strong>FTP</strong> (<em>File Transfer Protocol</em>) serveix per <strong>pujar i baixar fitxers</strong> d'un servidor. El client es connecta al port <strong>21</strong> del servidor, s'identifica amb usuari i contrasenya i pot llistar carpetes, pujar (<code>put</code>) i baixar (<code>get</code>) fitxers.</p>
+<p>Nosaltres farem servir <strong>vsftpd</strong> (<em>very secure FTP daemon</em>), el servidor FTP més habitual a Debian.</p>
+<h3>Tres idees que faràs servir</h3>
+<table><thead><tr><th>Idea</th><th>Què vol dir</th></tr></thead><tbody><tr><td><strong>Usuaris locals</strong></td><td>Els usuaris FTP són usuaris de Linux del servidor. Desactivem l'accés <em>anònim</em> (sense contrasenya).</td></tr><tr><td><strong>Usuari només FTP</strong></td><td>Li posem com a <em>shell</em> <code>/usr/sbin/nologin</code>: pot fer FTP, però no pot obrir un terminal al servidor.</td></tr><tr><td><strong>Chroot</strong></td><td>L'usuari queda <strong>tancat</strong> dins d'una carpeta (<code>/srv/ftp</code>), que veu com si fos l'arrel <code>/</code>. No pot veure la resta del servidor.</td></tr></tbody></table>
+<h3>Permisos i grups</h3>
+<p>Qui pot entrar i escriure a cada carpeta ho decideixen els <strong>permisos de Linux</strong>: <code>r</code> (llegir), <code>w</code> (escriure) i <code>x</code> (entrar), per al <strong>propietari</strong>, el <strong>grup</strong> i els <strong>altres</strong>.</p>
+<table><thead><tr><th>Permís</th><th>Propietari</th><th>Grup</th><th>Altres</th><th>Exemple</th></tr></thead><tbody><tr><td><code>700</code></td><td><code>rwx</code></td><td>—</td><td>—</td><td>La carpeta personal de cada usuari.</td></tr><tr><td><code>755</code></td><td><code>rwx</code></td><td><code>r-x</code></td><td><code>r-x</code></td><td>L'arrel <code>/srv/ftp</code>: tothom hi entra, ningú hi escriu.</td></tr><tr><td><code>2770</code></td><td><code>rwx</code></td><td><code>rwx</code></td><td>—</td><td>La carpeta del grup. El <code>2</code> (<em>setgid</em>) fa que els fitxers nous siguin del grup.</td></tr></tbody></table>
+<figure class="netfig">
+<svg viewBox="0 0 820 320" role="img" aria-label="El client es connecta amb lftp al port 21 del servidor. L'usuari entra tancat a /srv/ftp, que veu com a arrel. Dins hi ha anna (només l'Anna), pau (només en Pau) i disseny (compartida pel grup disseny).">
+<defs><marker id="fO" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#E07B1E"/></marker></defs>
+<rect x="15" y="110" width="170" height="96" rx="12" fill="#FFFFFF" stroke="#1D4E89" stroke-width="2"/>
+<text x="100" y="142" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-weight="600" font-size="15" fill="#1A2230">client</text>
+<text x="100" y="164" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#5A6677">lftp -u anna</text>
+<text x="100" y="188" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="600" font-size="12" fill="#1A2230">192.168.1.30</text>
+<line x1="188" y1="158" x2="296" y2="158" stroke="#E07B1E" stroke-width="2.4" marker-end="url(#fO)"/>
+<text x="242" y="150" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#9c5813">FTP :21</text>
+<rect x="300" y="20" width="505" height="285" rx="14" fill="#E1F5EE" stroke="#0F6E56" stroke-width="2"/>
+<text x="318" y="46" font-family="Space Grotesk, sans-serif" font-weight="600" font-size="15" fill="#0F6E56">servidor · vsftpd · chroot a /srv/ftp</text>
+<rect x="330" y="62" width="430" height="40" rx="9" fill="#FFFFFF" stroke="#3A4658" stroke-width="1.6"/>
+<text x="344" y="87" font-family="JetBrains Mono, monospace" font-weight="600" font-size="13" fill="#1A2230">/srv/ftp</text>
+<text x="480" y="87" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#3A4658">root:root</text>
+<text x="598" y="87" font-family="JetBrains Mono, monospace" font-weight="600" font-size="11.5" fill="#3A4658">755</text>
+<text x="650" y="87" font-family="Inter, sans-serif" font-size="11" fill="#5A6677">l'arrel que veuen</text>
+<rect x="360" y="118" width="400" height="40" rx="9" fill="#FFFFFF" stroke="#1D4E89" stroke-width="1.6"/>
+<text x="374" y="143" font-family="JetBrains Mono, monospace" font-weight="600" font-size="13" fill="#1A2230">anna/</text>
+<text x="510" y="143" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#3A4658">anna:anna</text>
+<text x="628" y="143" font-family="JetBrains Mono, monospace" font-weight="600" font-size="11.5" fill="#1D4E89">700</text>
+<text x="680" y="143" font-family="Inter, sans-serif" font-size="11" fill="#5A6677">només l'Anna</text>
+<rect x="360" y="172" width="400" height="40" rx="9" fill="#FFFFFF" stroke="#1D4E89" stroke-width="1.6"/>
+<text x="374" y="197" font-family="JetBrains Mono, monospace" font-weight="600" font-size="13" fill="#1A2230">pau/</text>
+<text x="510" y="197" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#3A4658">pau:pau</text>
+<text x="628" y="197" font-family="JetBrains Mono, monospace" font-weight="600" font-size="11.5" fill="#1D4E89">700</text>
+<text x="680" y="197" font-family="Inter, sans-serif" font-size="11" fill="#5A6677">només en Pau</text>
+<rect x="360" y="226" width="400" height="40" rx="9" fill="#FBEFE0" stroke="#E07B1E" stroke-width="1.6"/>
+<text x="374" y="251" font-family="JetBrains Mono, monospace" font-weight="600" font-size="13" fill="#1A2230">disseny/</text>
+<text x="510" y="251" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#3A4658">root:disseny</text>
+<text x="628" y="251" font-family="JetBrains Mono, monospace" font-weight="600" font-size="11.5" fill="#E07B1E">2770</text>
+<text x="680" y="251" font-family="Inter, sans-serif" font-size="11" fill="#5A6677">el grup</text>
+<line x1="340" y1="102" x2="340" y2="246" stroke="#9aa4b2" stroke-width="1.5"/>
+<line x1="340" y1="138" x2="360" y2="138" stroke="#9aa4b2" stroke-width="1.5"/>
+<line x1="340" y1="192" x2="360" y2="192" stroke="#9aa4b2" stroke-width="1.5"/>
+<line x1="340" y1="246" x2="360" y2="246" stroke="#9aa4b2" stroke-width="1.5"/>
+<text x="552" y="290" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.5" fill="#0F6E56">Per a l'usuari, /srv/ftp és «/»: no pot pujar més amunt.</text>
+</svg>
+<figcaption>Tots els usuaris entren a /srv/ftp. Els permisos decideixen a quines carpetes poden entrar i escriure.</figcaption>
+</figure>
+</section>
+<section>
+<div class="sec-head"><span class="sec-num">2</span><h2>Pas a pas</h2></div>
+<div class="callout tip"><span class="ico">💡</span><p>Cada pas ve dins d'una <strong>capsa de color</strong> que diu a quina màquina l'has de fer: <span class="legend"><span><span class="sw" style="background:var(--client-bg);border-color:var(--client-border)"></span>Client</span><span><span class="sw" style="background:var(--admin-bg);border-color:var(--admin-border)"></span>Administrador</span><span><span class="sw" style="background:var(--server-bg);border-color:var(--server-border)"></span>Servidor FTP</span><span><span class="sw" style="background:var(--slate-soft);border-color:var(--hairline)"></span>Diverses màquines</span></span>.</p></div>
+<h3>2.1 · Entra al servidor</h3>
+<div class="role-box admin">
+<span class="role-label admin">Administrador</span>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — admin</span></div><pre><code>ssh isard@servidor</code></pre></div>
+<p>➜ Entra al servidor per SSH. Quan el <em>prompt</em> digui <code>isard@servidor</code>, ja hi ets.</p>
+</div>
+<h3>2.2 · Instal·la vsftpd</h3>
+<div class="role-box server">
+<span class="role-label server">Administrador → Servidor · per SSH</span>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — admin → servidor (SSH)</span></div><pre><code>sudo apt update</code></pre></div>
+<p>➜ Actualitza la llista de paquets.</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — admin → servidor (SSH)</span></div><pre><code>sudo apt install -y vsftpd</code></pre></div>
+<p>➜ Instal·la el servidor FTP. També crea la carpeta <code>/srv/ftp</code>, que farem servir.</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — admin → servidor (SSH)</span></div><pre><code>systemctl status vsftpd</code></pre></div>
+<p>➜ Ha de dir <code>active (running)</code>. Prem <code>q</code> per sortir.</p>
+</div>
+<h3>2.3 · Configura vsftpd</h3>
+<div class="role-box server">
+<span class="role-label server">Administrador → Servidor · per SSH</span>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — admin → servidor (SSH)</span></div><pre><code>sudo cp /etc/vsftpd.conf /etc/vsftpd.conf.orig</code></pre></div>
+<p>➜ Fa una còpia de l'original. Si t'equivoques, pots tornar a començar.</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — admin → servidor (SSH)</span></div><pre><code>sudo nano /etc/vsftpd.conf</code></pre></div>
+<p>➜ Obre la configuració. Busca aquestes línies: algunes ja hi són, d'altres tenen un <code>#</code> al davant (estan desactivades) i l'has de treure. La darrera no hi és: afegeix-la al final del fitxer.</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">/etc/vsftpd.conf</span></div><pre><code>anonymous_enable=NO      <span class="c"># sense usuaris anònims (ja hi és)</span>
+local_enable=YES         <span class="c"># els usuaris de Linux poden entrar (ja hi és)</span>
+write_enable=YES         <span class="c"># treu el #: poden pujar fitxers</span>
+local_umask=007          <span class="c"># treu el # i canvia 022 per 007</span>
+chroot_local_user=YES    <span class="c"># treu el #: usuaris tancats</span>
+local_root=/srv/ftp      <span class="c"># línia nova al final: on queden tancats</span></code></pre></div>
+<p>Desa i surt. El <code>local_umask=007</code> fa que els fitxers pujats es puguin llegir i escriure pel propietari i el grup, i que els altres no hi puguin fer res.</p>
+</div>
+<h3>2.4 · Crea el grup i els usuaris</h3>
+<div class="role-box server">
+<span class="role-label server">Administrador → Servidor · per SSH</span>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — admin → servidor (SSH)</span></div><pre><code>sudo groupadd disseny</code></pre></div>
+<p>➜ Crea el grup <code>disseny</code>.</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — admin → servidor (SSH)</span></div><pre><code>sudo useradd -m -d /srv/ftp/anna -s /usr/sbin/nologin -G disseny anna</code></pre></div>
+<p>➜ Crea l'usuari <code>anna</code>: <code>-m -d</code> li crea la carpeta <code>/srv/ftp/anna</code>, <code>-s /usr/sbin/nologin</code> no li deixa obrir terminal i <code>-G disseny</code> el posa al grup.</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — admin → servidor (SSH)</span></div><pre><code>sudo passwd anna</code></pre></div>
+<p>➜ Li posa contrasenya. Escriu-la dues vegades (no es veu mentre escrius).</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — admin → servidor (SSH)</span></div><pre><code>sudo useradd -m -d /srv/ftp/pau -s /usr/sbin/nologin -G disseny pau</code></pre></div>
+<p>➜ Crea l'usuari <code>pau</code>, també del grup <code>disseny</code>.</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — admin → servidor (SSH)</span></div><pre><code>sudo passwd pau</code></pre></div>
+<p>➜ Contrasenya per a en Pau.</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — admin → servidor (SSH)</span></div><pre><code>echo "/usr/sbin/nologin" | sudo tee -a /etc/shells</code></pre></div>
+<p>➜ Afegeix <code>nologin</code> a la llista de <em>shells</em> vàlids. Sense això, vsftpd rebutja els usuaris amb <code>530 Login incorrect</code>.</p>
+</div>
+<h3>2.5 · Posa els permisos a les carpetes</h3>
+<div class="role-box server">
+<span class="role-label server">Administrador → Servidor · per SSH</span>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — admin → servidor (SSH)</span></div><pre><code>sudo chmod 755 /srv/ftp</code></pre></div>
+<p>➜ L'arrel: tothom hi pot entrar i llistar, però ningú hi pot escriure. vsftpd ho exigeix per tancar-hi els usuaris.</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — admin → servidor (SSH)</span></div><pre><code>sudo chmod 700 /srv/ftp/anna /srv/ftp/pau</code></pre></div>
+<p>➜ Cada carpeta personal només la pot obrir el seu propietari.</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — admin → servidor (SSH)</span></div><pre><code>sudo mkdir /srv/ftp/disseny</code></pre></div>
+<p>➜ Crea la carpeta compartida.</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — admin → servidor (SSH)</span></div><pre><code>sudo chown root:disseny /srv/ftp/disseny</code></pre></div>
+<p>➜ La carpeta passa a ser del grup <code>disseny</code>.</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — admin → servidor (SSH)</span></div><pre><code>sudo chmod 2770 /srv/ftp/disseny</code></pre></div>
+<p>➜ El grup hi pot llegir i escriure, els altres no hi poden entrar, i el <code>2</code> fa que tot el que s'hi creï sigui del grup.</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — admin → servidor (SSH)</span></div><pre><code>ls -l /srv/ftp</code></pre></div>
+<p>➜ Comprova-ho. Has de veure:</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">sortida</span></div><pre><code>drwx------ 2 anna anna    4096 ... anna
+drwxrws--- 2 root disseny 4096 ... disseny
+drwx------ 2 pau  pau     4096 ... pau</code></pre></div>
+</div>
+<div class="role-box server">
+<span class="role-label server">Administrador → Servidor · per SSH</span>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — admin → servidor (SSH)</span></div><pre><code>sudo systemctl restart vsftpd</code></pre></div>
+<p>➜ Reinicia vsftpd perquè llegeixi la configuració nova.</p>
+</div>
+<h3>2.6 · Prova-ho des del client amb lftp</h3>
+<div class="role-box client">
+<span class="role-label client">Client</span>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — client</span></div><pre><code>sudo apt install -y lftp</code></pre></div>
+<p>➜ Instal·la <code>lftp</code>, un client FTP de terminal.</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — client</span></div><pre><code>echo "set ftp:ssl-allow no" &gt; ~/.lftprc</code></pre></div>
+<p>➜ Diu a <code>lftp</code> que no intenti xifrar: el nostre servidor fa FTP normal (sense xifrar).</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — client</span></div><pre><code>lftp -u anna ftp.aea4.local</code></pre></div>
+<p>➜ Es connecta al servidor com a <code>anna</code>. Escriu la contrasenya. El <em>prompt</em> passa a <code>lftp anna@ftp.aea4.local:~&gt;</code>.</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">lftp — client</span></div><pre><code>ls</code></pre></div>
+<p>➜ Llista l'arrel. Veus <code>anna</code>, <code>disseny</code> i <code>pau</code>: és <code>/srv/ftp</code>, però l'Anna la veu com a <code>/</code>.</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">lftp — client</span></div><pre><code>cd pau</code></pre></div>
+<p>➜ Ha de fallar amb <code>Access failed: 550</code>: l'Anna no pot entrar a la carpeta d'en Pau. ✔</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">lftp — client</span></div><pre><code>cd disseny</code></pre></div>
+<p>➜ Entra a la carpeta del grup.</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">lftp — client</span></div><pre><code>put /etc/hostname</code></pre></div>
+<p>➜ Puja el fitxer <code>/etc/hostname</code> del client. Ha de dir <code>... bytes transferred</code>. ✔</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">lftp — client</span></div><pre><code>bye</code></pre></div>
+<p>➜ Tanca la connexió.</p>
+</div>
+<div class="role-box server">
+<span class="role-label server">Administrador → Servidor · per SSH</span>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — admin → servidor (SSH)</span></div><pre><code>ls -l /srv/ftp/disseny</code></pre></div>
+<p>➜ El fitxer pujat surt com a <code>-rw-rw---- anna disseny hostname</code>: és de l'Anna, però del grup <code>disseny</code>, així que en Pau també el pot llegir i modificar.</p>
+</div>
+<div class="check"><span class="check-title">🔎 Comprova-ho tu</span><p>Connecta't com a <code>pau</code> amb <code>lftp -u pau ftp.aea4.local</code>, entra a <code>disseny</code> i baixa el fitxer de l'Anna amb <code>get hostname</code>. Després prova <code>cd anna</code>: ha de donar <code>550</code>.</p></div>
+<h3>2.7 · Documenta el servei</h3>
+<div class="role-box server">
+<span class="role-label server">Administrador → Servidor · per SSH</span>
+<p>Un bon administrador apunta què ha configurat. Crea un fitxer de notes a la carpeta de l'usuari <code>isard</code> del servidor (no dins de <code>/srv/ftp</code>, que el veurien els usuaris FTP):</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — admin → servidor (SSH)</span></div><pre><code>nano ~/notes-ftp.txt</code></pre></div>
+<p>➜ Escriu-hi, amb les teves paraules, aquest esquema:</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">~/notes-ftp.txt</span></div><pre><code>SERVEI FTP · servidor 192.168.1.10 · ftp.aea4.local
+
+1. Programari: vsftpd
+2. Configuració (/etc/vsftpd.conf): línies canviades i per què
+3. Usuaris i grups
+   usuari   grup      carpeta            permisos
+   anna     disseny   /srv/ftp/anna      700
+   pau      disseny   /srv/ftp/pau       700
+   (grup)   disseny   /srv/ftp/disseny   2770
+4. Proves fetes i resultat
+5. Incidències: error trobat i com l'he resolt</code></pre></div>
+<p>A l'A1.2 hi afegiràs els ports i el tallafoc.</p>
+</div>
+<div class="state"><span class="state-title">Què tens ara · final de l'A1.1</span><ol><li>3 màquines amb nom i IP</li><li>SSH admin → servidor</li><li class="new">vsftpd al port 21</li><li class="new">usuaris anna i pau</li><li class="new">grup disseny</li><li class="new">chroot a /srv/ftp</li><li class="new">notes-ftp.txt</li></ol><p>A l'A1.2 obriràs el tallafoc i veuràs com viatgen les dades: mode actiu i mode passiu.</p></div>
+</section>
+<section>
+<div class="sec-head"><span class="sec-num">3</span><h2>Comprova que ho tens tot</h2></div>
+<ul class="steps-done"><li><code>systemctl status vsftpd</code> diu <code>active (running)</code>.</li><li><code>anna</code> i <code>pau</code> entren amb <code>lftp</code> i veuen <code>/srv/ftp</code> com a <code>/</code>.</li><li>Cap usuari pot entrar a la carpeta personal de l'altre (<code>550</code>).</li><li>Tots dos poden pujar i baixar fitxers de <code>disseny</code>.</li><li>Tens el fitxer <code>~/notes-ftp.txt</code> al servidor.</li></ul>
+</section>
+<section>
+<div class="sec-head"><span class="sec-num">4</span><h2>Repte</h2></div>
+<div class="challenge">
+<p>Fes-ho tu sol, sense mirar la solució, al mateix servidor:</p>
+<ul><li>Crea el grup <code>projectes</code>.</li><li>Crea dos usuaris només FTP del grup: un amb <strong>el teu nom</strong> i un altre amb el teu nom i un <code>2</code> (per exemple <code>laura</code> i <code>laura2</code>).</li><li>Crea un tercer usuari, <code>extern</code>, que <strong>no</strong> sigui del grup.</li><li>Crea la carpeta <code>/srv/ftp/projectes</code>: els dos membres hi llegeixen i escriuen; <code>extern</code> ni hi pot entrar.</li><li>Demostra-ho amb <code>lftp</code>: un membre puja un fitxer, l'altre el baixa, i <code>extern</code> rep <code>550</code> en fer <code>cd projectes</code>.</li><li>Afegeix els usuaris nous a la taula de <code>~/notes-ftp.txt</code>.</li></ul>
+<div class="check"><span class="check-title">🔎 Com sé que ho tinc bé?</span><p><code>ls -l /srv/ftp</code> mostra <code>drwxrws--- root projectes ... projectes</code>, i els tres usuaris es comporten com diu l'enunciat.</p></div>
+<details class="solution"><summary>Veure solució guiada</summary><div class="sol-body">
+<p>Exemple amb l'usuària <strong>Laura</strong>. Al servidor:</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — admin → servidor (SSH)</span></div><pre><code>sudo groupadd projectes</code></pre></div>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — admin → servidor (SSH)</span></div><pre><code>sudo useradd -m -d /srv/ftp/laura -s /usr/sbin/nologin -G projectes laura</code></pre></div>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — admin → servidor (SSH)</span></div><pre><code>sudo passwd laura</code></pre></div>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — admin → servidor (SSH)</span></div><pre><code>sudo useradd -m -d /srv/ftp/laura2 -s /usr/sbin/nologin -G projectes laura2</code></pre></div>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — admin → servidor (SSH)</span></div><pre><code>sudo passwd laura2</code></pre></div>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — admin → servidor (SSH)</span></div><pre><code>sudo useradd -m -d /srv/ftp/extern -s /usr/sbin/nologin extern</code></pre></div>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — admin → servidor (SSH)</span></div><pre><code>sudo passwd extern</code></pre></div>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — admin → servidor (SSH)</span></div><pre><code>sudo chmod 700 /srv/ftp/laura /srv/ftp/laura2 /srv/ftp/extern</code></pre></div>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — admin → servidor (SSH)</span></div><pre><code>sudo mkdir /srv/ftp/projectes</code></pre></div>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — admin → servidor (SSH)</span></div><pre><code>sudo chown root:projectes /srv/ftp/projectes</code></pre></div>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — admin → servidor (SSH)</span></div><pre><code>sudo chmod 2770 /srv/ftp/projectes</code></pre></div>
+<p>Al client:</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — client</span></div><pre><code>lftp -u laura ftp.aea4.local</code></pre></div>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">lftp — client</span></div><pre><code>cd projectes
+put /etc/hostname
+bye</code></pre></div>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — client</span></div><pre><code>lftp -u laura2 ftp.aea4.local</code></pre></div>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">lftp — client</span></div><pre><code>cd projectes
+get hostname
+bye</code></pre></div>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — client</span></div><pre><code>lftp -u extern ftp.aea4.local</code></pre></div>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">lftp — client</span></div><pre><code>cd projectes  <span class="c"># Access failed: 550</span>
+bye</code></pre></div>
+</div></details>
+</div>
+</section>
+<section>
+<div class="sec-head"><span class="sec-num">5</span><h2>Si alguna cosa falla</h2></div>
+<table><thead><tr><th>Problema</th><th>Solució</th></tr></thead><tbody><tr><td><code>530 Login incorrect</code> amb la contrasenya bona</td><td>Falta <code>/usr/sbin/nologin</code> a <code>/etc/shells</code> (pas 2.4). Comprova-ho amb <code>cat /etc/shells</code>.</td></tr><tr><td><code>500 OOPS: vsftpd: refusing to run with writable root inside chroot()</code></td><td>Algú pot escriure a <code>/srv/ftp</code>. Torna-la a deixar així: <code>sudo chown root:root /srv/ftp</code> i <code>sudo chmod 755 /srv/ftp</code>.</td></tr><tr><td><code>553 Could not create file</code> o <code>550 Permission denied</code> en fer <code>put</code></td><td>Falta <code>write_enable=YES</code> (pas 2.3), o l'usuari no és del grup. Comprova-ho amb <code>id anna</code>.</td></tr><tr><td>Has afegit un usuari al grup i encara no pot entrar</td><td>Els grups es llegeixen en connectar-se: fes <code>bye</code> i torna a connectar.</td></tr><tr><td>Els fitxers nous no són del grup</td><td>Falta el <code>2</code> del <code>chmod 2770</code> a la carpeta compartida.</td></tr><tr><td><code>lftp</code> es queda penjat o dona un error de certificat</td><td>Falta <code>set ftp:ssl-allow no</code> a <code>~/.lftprc</code> (pas 2.6).</td></tr><tr><td>Has canviat <code>vsftpd.conf</code> i no fa res</td><td>Has de reiniciar: <code>sudo systemctl restart vsftpd</code>. Si no arrenca, mira l'error amb <code>sudo journalctl -u vsftpd -n 20</code>.</td></tr></tbody></table>
+</section>
+
+  <footer>
+    Institut La Mercè · Cicle DAW · M0614 Desplegament d'Aplicacions Web · AEA4 · A1.1
+  </footer>
+
+</div>
+</body>
+</html>

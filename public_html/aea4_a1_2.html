@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AEA4·A1.2 — Mode actiu i passiu, tallafoc i clients · M0614</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F6F8FB;--surface:#FFFFFF;--ink:#1A2230;--muted:#5A6677;--hairline:#E3E8EF;
+    --accent:#E07B1E;--accent-soft:#FBEFE0;--slate-soft:#EDF1F6;--slate-ink:#3A4658;
+    --admin-bg:#FBEFE0;--admin-border:#F1D7B4;--admin-ink:#A85610;
+    --server-bg:#E1F5EE;--server-border:#9FE1CB;--server-ink:#0F6E56;
+    --client-bg:#E8EFFC;--client-border:#BBD3F0;--client-ink:#1D4E89;
+    --display:"Space Grotesk",-apple-system,BlinkMacSystemFont,sans-serif;
+    --body:"Inter",-apple-system,BlinkMacSystemFont,sans-serif;
+    --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:var(--body);color:var(--ink);background:var(--bg);line-height:1.6;-webkit-font-smoothing:antialiased;padding:clamp(1.5rem,5vw,4.5rem) clamp(1.25rem,5vw,3rem) 3rem}
+  .wrap{max-width:1080px;margin:0 auto}
+
+  .back{font-family:var(--mono);font-size:.78rem;color:var(--muted);text-decoration:none;display:inline-flex;align-items:center;gap:.4rem;margin-bottom:1.4rem;transition:color .2s ease}
+  .back:hover{color:var(--accent)}
+  .back .arrow{transition:transform .22s ease}
+  .back:hover .arrow{transform:translateX(-3px)}
+
+  .eyebrow{font-family:var(--mono);font-size:.74rem;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);display:inline-flex;align-items:center;gap:.55rem}
+  .eyebrow::before{content:"";width:1.6rem;height:2px;background:var(--accent);display:inline-block}
+  .badge{font-family:var(--mono);font-weight:600;font-size:.8rem;letter-spacing:.04em;color:#fff;background:var(--ink);padding:.32rem .6rem;border-radius:7px;display:inline-block;margin-bottom:1rem}
+  h1{font-family:var(--display);font-weight:700;font-size:clamp(1.7rem,4.4vw,2.6rem);letter-spacing:-.02em;line-height:1.08;margin:.5rem 0 0}
+  h1 .code{color:var(--accent)}
+  .lede{color:var(--muted);font-size:clamp(1rem,1.6vw,1.15rem);max-width:62ch;margin-top:1.1rem}
+  .meta{margin-top:1.5rem;display:flex;flex-wrap:wrap;gap:.5rem .55rem;font-family:var(--mono);font-size:.78rem}
+  .pill{border:1px solid var(--hairline);background:var(--surface);color:var(--slate-ink);padding:.4rem .75rem;border-radius:999px}
+  .pill strong{color:var(--ink);font-weight:600}
+  .rule{height:1px;background:var(--hairline);margin:clamp(2rem,5vw,3rem) 0}
+
+  section{margin-top:clamp(2rem,4.5vw,3rem)}
+  .sec-head{display:flex;align-items:baseline;gap:.8rem;margin-bottom:1.1rem}
+  .sec-num{font-family:var(--mono);font-weight:600;font-size:1rem;color:#fff;background:var(--accent);min-width:2rem;height:2rem;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+  h2{font-family:var(--display);font-weight:600;font-size:clamp(1.3rem,2.6vw,1.7rem);letter-spacing:-.01em;line-height:1.2}
+  h3{font-family:var(--display);font-weight:600;font-size:1.1rem;margin:1.8rem 0 .7rem;letter-spacing:-.01em}
+  p{margin:.7rem 0;max-width:72ch}
+  ul,ol{margin:.7rem 0 .7rem 1.3rem;max-width:72ch}
+  li{margin:.4rem 0}
+  a{color:var(--accent)}
+  strong{font-weight:600;color:var(--ink)}
+  code{font-family:var(--mono);font-size:.86em;background:var(--slate-soft);color:var(--slate-ink);padding:.12rem .38rem;border-radius:5px}
+
+  .term{background:#1A2230;border-radius:12px;margin:1rem 0;overflow:hidden;border:1px solid #263042}
+  .term-bar{display:flex;align-items:center;gap:.45rem;padding:.6rem .9rem;background:#11161F;border-bottom:1px solid #263042}
+  .term-bar .dot{width:.7rem;height:.7rem;border-radius:50%}
+  .term-bar .r{background:#ff5f56}.term-bar .y{background:#ffbd2e}.term-bar .g{background:#27c93f}
+  .term-bar .t{font-family:var(--mono);font-size:.72rem;color:#7c8aa0;margin-left:.5rem}
+  .term pre{margin:0;padding:1rem 1.1rem;overflow-x:auto}
+  .term code{font-family:var(--mono);font-size:.84rem;background:none;color:#E6ECF5;padding:0;line-height:1.7}
+  .term .c{color:#7c8aa0}
+  .term .p{color:#E07B1E}
+
+  table{width:100%;border-collapse:collapse;margin:1.1rem 0;font-size:.92rem}
+  th,td{text-align:left;padding:.7rem .85rem;border:1px solid var(--hairline);vertical-align:top}
+  th{background:var(--slate-soft);font-family:var(--display);font-weight:600;color:var(--slate-ink)}
+  tbody tr:nth-child(even){background:#FAFBFC}
+
+  .callout{display:flex;gap:.8rem;padding:1rem 1.1rem;border-radius:12px;margin:1.1rem 0;border:1px solid;font-size:.93rem}
+  .callout .ico{font-size:1.1rem;flex-shrink:0;line-height:1.5}
+  .callout p{margin:0}
+  .callout.tip{background:var(--accent-soft);border-color:#F1D7B4}
+  .callout.warn{background:#FDECEC;border-color:#F4C7C7}
+  .callout.switch{background:#EAF1FB;border-color:#BBD3F0}
+  .callout.switch strong{color:#1D4E89}
+
+  .role-box{border-radius:12px;padding:1.1rem 1.3rem;margin:1.1rem 0;border:1px solid}
+  .role-box.admin{background:var(--admin-bg);border-color:var(--admin-border)}
+  .role-box.server{background:var(--server-bg);border-color:var(--server-border)}
+  .role-box.client{background:var(--client-bg);border-color:var(--client-border)}
+  .role-box.all{background:var(--slate-soft);border-color:var(--hairline)}
+  .role-box > *:first-child{margin-top:0}
+  .role-box > *:last-child{margin-bottom:0}
+  .role-label{font-family:var(--mono);font-size:.7rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;display:block;margin-bottom:.6rem}
+  .role-label.admin{color:var(--admin-ink)}
+  .role-label.server{color:var(--server-ink)}
+  .role-label.client{color:var(--client-ink)}
+  .role-label.all{color:var(--slate-ink)}
+
+  .legend{display:inline;font-size:.86rem;color:var(--slate-ink)}
+  .legend > span{display:inline-block;margin-right:1rem;white-space:nowrap}
+  .legend .sw{display:inline-block;width:.85rem;height:.85rem;border-radius:4px;margin-right:.4rem;vertical-align:-2px;border:1px solid rgba(0,0,0,.12)}
+
+  footer{margin-top:clamp(2.5rem,6vw,4rem);padding-top:1.5rem;border-top:1px solid var(--hairline);color:var(--muted);font-size:.82rem;font-family:var(--mono);letter-spacing:.01em}
+  @media (max-width:680px){table{font-size:.84rem}th,td{padding:.5rem .55rem}}
+  @media (prefers-reduced-motion:reduce){*{transition:none !important;scroll-behavior:auto}}
+
+  .netfig{background:var(--surface);border:1px solid var(--hairline);border-radius:14px;padding:1.2rem 1rem .8rem;margin:1.2rem 0}
+  .netfig svg{width:100%;height:auto;display:block}
+  .netfig figcaption{font-family:var(--mono);font-size:.74rem;color:var(--muted);text-align:center;margin-top:.4rem}
+
+  .check{background:#EAF1FB;border:1px solid #BBD3F0;border-left:5px solid #1D4E89;border-radius:12px;padding:.9rem 1.1rem;margin:1.1rem 0;font-size:.93rem}
+  .check .check-title{font-family:var(--display);font-weight:600;color:#1D4E89;display:block;margin-bottom:.35rem}
+  .check .url{font-family:var(--mono);font-size:.86rem;background:#fff;border:1px solid #BBD3F0;color:#1D4E89;padding:.2rem .5rem;border-radius:6px;display:inline-block;margin:.15rem 0 .45rem}
+  .check p{margin:.3rem 0}
+
+  .machines td:first-child{white-space:nowrap}
+  .steps-done{list-style:none;margin-left:0}
+  .steps-done li::before{content:"☐ ";color:var(--accent);font-weight:600}
+
+  /* AEA4: punt de partida i estat acumulat (A1 seguida) */
+  .start{background:var(--surface);border:1px dashed #C9D3DF;border-radius:12px;padding:1rem 1.2rem;margin:1.1rem 0;font-size:.93rem}
+  .start .start-title{font-family:var(--display);font-weight:600;display:block;margin-bottom:.3rem}
+  .start ul{margin:.4rem 0 0 1.2rem}
+  .state{background:var(--ink);color:#E6ECF5;border-radius:14px;padding:1.1rem 1.3rem;margin:1.6rem 0;font-size:.92rem}
+  .state .state-title{font-family:var(--mono);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);display:block;margin-bottom:.7rem}
+  .state ol{list-style:none;margin:0;display:flex;flex-wrap:wrap;gap:.5rem}
+  .state li{margin:0;background:#263042;border:1px solid #334055;border-radius:8px;padding:.35rem .65rem;font-family:var(--mono);font-size:.78rem}
+  .state li.new{background:var(--accent);border-color:var(--accent);color:#fff}
+  .state p{margin:.7rem 0 0;color:#AEB9C9;font-size:.85rem}
+
+  /* Repte i solució */
+  .challenge{background:var(--surface);border:1px solid var(--hairline);border-left:5px solid var(--accent);border-radius:12px;padding:1.1rem 1.3rem;margin:1.1rem 0}
+  .challenge > *:first-child{margin-top:0}
+  details.solution{margin:1.1rem 0;border:1px solid var(--admin-border);border-radius:12px;background:var(--surface);overflow:hidden}
+  details.solution summary{cursor:pointer;list-style:none;font-family:var(--mono);font-weight:600;font-size:.85rem;color:#fff;background:var(--accent);padding:.7rem 1.1rem;display:flex;align-items:center;gap:.5rem}
+  details.solution summary::-webkit-details-marker{display:none}
+  details.solution summary::before{content:"▸";transition:transform .2s ease}
+  details.solution[open] summary::before{transform:rotate(90deg)}
+  details.solution .sol-body{padding:.4rem 1.2rem 1rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <a class="back" href="aea4.html"><span class="arrow">←</span> Tornar a l'AEA4</a>
+
+  <header>
+    <span class="badge">AEA4 · A1.2</span>
+    <span class="eyebrow">M0614 · Linux · Debian 13</span>
+    <h1>Mode actiu i passiu: <span class="code">tallafoc i proves amb clients</span></h1>
+    <p class="lede">Configuraràs el rang de ports passius de vsftpd, obriràs el tallafoc del servidor i provaràs els dos modes de connexió amb lftp i amb FileZilla. Al final veuràs per què FTP no és segur.</p>
+    <div class="meta"><span class="pill">RA <strong>RA4</strong></span><span class="pill">CA <strong>4.3 · 4.4 · 4.7</strong></span><span class="pill">Màquines <strong>servidor i client</strong></span><span class="pill">Part <strong>3 de 3</strong> de l'A1</span></div>
+  </header>
+
+  <div class="rule"></div>
+<section>
+<div class="sec-head"><span class="sec-num">0</span><h2>Què faràs</h2></div>
+<ul><li>Entendre els dos canals d'FTP (control i dades) i els dos modes de connexió: <strong>actiu</strong> i <strong>passiu</strong>.</li><li>Configurar un <strong>rang de ports passius</strong> a vsftpd.</li><li>Activar el <strong>tallafoc</strong> (UFW) del servidor i obrir només els ports necessaris.</li><li>Provar els dos modes amb un client de <strong>terminal</strong> (<code>lftp</code>) i un client <strong>gràfic</strong> (FileZilla).</li><li>Veure amb els teus ulls per què FTP <strong>no és segur</strong>.</li></ul>
+<h3>Què necessites</h3>
+<div class="start"><span class="start-title">🧩 Punt de partida: has fet l'A1.1</span><ul><li>Al servidor, <code>systemctl status vsftpd</code> diu <code>active (running)</code>.</li><li>Des del client, <code>lftp -u anna ftp.aea4.local</code> entra i <code>ls</code> mostra <code>anna</code>, <code>disseny</code> i <code>pau</code>.</li><li>Si no, torna a l'<a href="aea4_a1_1.html">A1.1</a> abans de continuar.</li></ul>
+</div>
+</section>
+<section>
+<div class="sec-head"><span class="sec-num">1</span><h2>Mode actiu i mode passiu</h2></div>
+<p>FTP fa servir <strong>dues connexions</strong>:</p>
+<ul><li>El <strong>canal de control</strong>, sempre al port <strong>21</strong> del servidor: per aquí viatgen les ordres (<code>USER</code>, <code>PASS</code>, <code>LIST</code>...).</li><li>El <strong>canal de dades</strong>: una connexió nova cada vegada que es transfereix alguna cosa (un fitxer o el llistat d'una carpeta).</li></ul>
+<p>La diferència entre els dos modes és <strong>qui obre el canal de dades</strong>:</p>
+<figure class="netfig">
+<svg viewBox="0 0 820 290" role="img" aria-label="Mode actiu: el client envia PORT pel canal de control al port 21 i el servidor obre la connexió de dades des del port 20 cap al client. Mode passiu: el client envia PASV, el servidor respon amb un port del rang 40000-40100 i és el client qui obre la connexió de dades cap a aquest port.">
+<defs>
+<marker id="fO" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#E07B1E"/></marker>
+<marker id="fG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9aa4b2"/></marker>
+</defs>
+<rect x="10" y="10" width="390" height="270" rx="14" fill="#FFFFFF" stroke="#E3E8EF"/>
+<text x="205" y="40" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="17" fill="#1A2230">Mode ACTIU</text>
+<text x="205" y="60" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.5" fill="#5A6677">el client diu «connecta't tu a mi»</text>
+<rect x="25" y="90" width="85" height="140" rx="12" fill="#E8EFFC" stroke="#1D4E89" stroke-width="2"/>
+<text x="67" y="116" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-weight="600" font-size="14" fill="#1D4E89">client</text>
+<text x="67" y="134" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#3A4658">.30</text>
+<rect x="300" y="90" width="85" height="140" rx="12" fill="#E1F5EE" stroke="#0F6E56" stroke-width="2"/>
+<text x="342" y="116" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-weight="600" font-size="14" fill="#0F6E56">servidor</text>
+<text x="342" y="134" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#3A4658">.10</text>
+<line x1="114" y1="155" x2="296" y2="155" stroke="#9aa4b2" stroke-width="2.2" marker-end="url(#fG)"/>
+<text x="205" y="147" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#3A4658">control :21 · PORT</text>
+<line x1="296" y1="200" x2="114" y2="200" stroke="#E07B1E" stroke-width="2.6" marker-end="url(#fO)"/>
+<text x="205" y="192" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="600" font-size="10.5" fill="#9c5813">dades · :20 → client</text>
+<text x="205" y="262" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.5" fill="#5A6677">El servidor obre la connexió de dades</text>
+<rect x="420" y="10" width="390" height="270" rx="14" fill="#FFFFFF" stroke="#E3E8EF"/>
+<text x="615" y="40" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="17" fill="#1A2230">Mode PASSIU</text>
+<text x="615" y="60" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.5" fill="#5A6677">el servidor diu «connecta't a aquest port»</text>
+<rect x="435" y="90" width="85" height="140" rx="12" fill="#E8EFFC" stroke="#1D4E89" stroke-width="2"/>
+<text x="477" y="116" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-weight="600" font-size="14" fill="#1D4E89">client</text>
+<text x="477" y="134" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#3A4658">.30</text>
+<rect x="710" y="90" width="85" height="140" rx="12" fill="#E1F5EE" stroke="#0F6E56" stroke-width="2"/>
+<text x="752" y="116" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-weight="600" font-size="14" fill="#0F6E56">servidor</text>
+<text x="752" y="134" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#3A4658">.10</text>
+<line x1="524" y1="155" x2="706" y2="155" stroke="#9aa4b2" stroke-width="2.2" marker-end="url(#fG)"/>
+<text x="615" y="147" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#3A4658">control :21 · PASV</text>
+<line x1="524" y1="200" x2="706" y2="200" stroke="#E07B1E" stroke-width="2.6" marker-end="url(#fO)"/>
+<text x="615" y="192" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="600" font-size="10.5" fill="#9c5813">dades · → :40000–40100</text>
+<text x="615" y="262" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.5" fill="#5A6677">El client obre la connexió de dades</text>
+</svg>
+<figcaption>El canal de control és igual en els dos modes. Canvia qui obre la connexió de dades i a quin port.</figcaption>
+</figure>
+<table><thead><tr><th></th><th>Mode actiu</th><th>Mode passiu</th></tr></thead><tbody><tr><td>Ordre del client</td><td><code>PORT</code>: «connecta't a la meva IP i port»</td><td><code>PASV</code>: «digue'm on m'he de connectar»</td></tr><tr><td>Qui obre les dades</td><td>El <strong>servidor</strong> (des del seu port 20)</td><td>El <strong>client</strong></td></tr><tr><td>Ports a obrir al servidor</td><td>21 (i 20 de sortida)</td><td>21 i el <strong>rang passiu</strong> (40000–40100)</td></tr><tr><td>Problema típic</td><td>Si el client és darrere d'un router o tallafoc, la connexió del servidor no li arriba.</td><td>Si el rang passiu no està obert al tallafoc del servidor, el llistat es queda penjat.</td></tr></tbody></table>
+<div class="callout tip"><span class="ico">💡</span><p>Avui gairebé tots els clients fan servir el mode <strong>passiu</strong>, perquè funciona encara que el client sigui darrere d'un router de casa. Per això el servidor ha de tenir el rang passiu ben configurat.</p></div>
+</section>
+<section>
+<div class="sec-head"><span class="sec-num">2</span><h2>Pas a pas</h2></div>
+<div class="callout tip"><span class="ico">💡</span><p>Cada pas ve dins d'una <strong>capsa de color</strong> que diu a quina màquina l'has de fer: <span class="legend"><span><span class="sw" style="background:var(--client-bg);border-color:var(--client-border)"></span>Client</span><span><span class="sw" style="background:var(--admin-bg);border-color:var(--admin-border)"></span>Administrador</span><span><span class="sw" style="background:var(--server-bg);border-color:var(--server-border)"></span>Servidor FTP</span><span><span class="sw" style="background:var(--slate-soft);border-color:var(--hairline)"></span>Diverses màquines</span></span>.</p></div>
+<h3>2.1 · Configura el rang de ports passius</h3>
+<div class="role-box server">
+<span class="role-label server">Administrador → Servidor · per SSH</span>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — admin</span></div><pre><code>ssh isard@servidor</code></pre></div>
+<p>➜ Entra al servidor des de l'admin.</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — admin → servidor (SSH)</span></div><pre><code>sudo nano /etc/vsftpd.conf</code></pre></div>
+<p>➜ Afegeix aquestes línies al final del fitxer:</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">/etc/vsftpd.conf</span></div><pre><code>pasv_enable=YES          <span class="c"># permet el mode passiu</span>
+pasv_min_port=40000      <span class="c"># primer port del rang passiu</span>
+pasv_max_port=40100      <span class="c"># darrer port del rang passiu</span>
+port_enable=YES          <span class="c"># permet el mode actiu</span>
+connect_from_port_20=YES <span class="c"># en actiu, el servidor surt pel port 20</span></code></pre></div>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — admin → servidor (SSH)</span></div><pre><code>sudo systemctl restart vsftpd</code></pre></div>
+<p>➜ Reinicia vsftpd perquè llegeixi els canvis.</p>
+</div>
+<h3>2.2 · Activa el tallafoc del servidor</h3>
+<div class="role-box server">
+<span class="role-label server">Administrador → Servidor · per SSH</span>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — admin → servidor (SSH)</span></div><pre><code>sudo apt install -y ufw</code></pre></div>
+<p>➜ Debian no porta el tallafoc UFW instal·lat. L'instal·lem.</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — admin → servidor (SSH)</span></div><pre><code>sudo ufw allow 22/tcp</code></pre></div>
+<p>➜ Obre l'SSH <strong>abans de res</strong>. Si actives el tallafoc sense aquesta regla, et quedes fora del servidor.</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — admin → servidor (SSH)</span></div><pre><code>sudo ufw allow 20:21/tcp</code></pre></div>
+<p>➜ Obre el port 21 (control) i el 20 (dades en mode actiu).</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — admin → servidor (SSH)</span></div><pre><code>sudo ufw allow 40000:40100/tcp</code></pre></div>
+<p>➜ Obre el rang de ports passius. Ha de coincidir amb el de <code>vsftpd.conf</code>.</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — admin → servidor (SSH)</span></div><pre><code>sudo ufw enable</code></pre></div>
+<p>➜ Activa el tallafoc. Respon <code>y</code>. La sessió SSH no es talla perquè el port 22 ja és obert.</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — admin → servidor (SSH)</span></div><pre><code>sudo ufw status numbered</code></pre></div>
+<p>➜ Llista les regles. Has de veure <code>22/tcp</code>, <code>20:21/tcp</code> i <code>40000:40100/tcp</code> amb <code>ALLOW IN</code>.</p>
+</div>
+<h3>2.3 · Prova el mode passiu amb lftp</h3>
+<div class="role-box client">
+<span class="role-label client">Client</span>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — client</span></div><pre><code>lftp -u anna ftp.aea4.local</code></pre></div>
+<p>➜ Entra com a <code>anna</code>, com a l'A1.1.</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">lftp — client</span></div><pre><code>debug 3</code></pre></div>
+<p>➜ Fa que <code>lftp</code> ensenyi les ordres que envia (<code>---&gt;</code>) i les respostes del servidor (<code>&lt;---</code>).</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">lftp — client</span></div><pre><code>ls</code></pre></div>
+<p>➜ Llista l'arrel. Entre les línies que surten, busca aquestes dues:</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">sortida</span></div><pre><code>---&gt; PASV
+&lt;--- 227 Entering Passive Mode (192,168,1,10,156,64).</code></pre></div>
+<p>Els quatre primers números són la IP del servidor (<code>192.168.1.10</code>). Els dos darrers són el <strong>port</strong>: <code>156 × 256 + 64 = 40000</code>. El port és dins del rang 40000–40100. ✔ El mode passiu funciona: el client s'ha connectat a aquest port per rebre el llistat.</p>
+</div>
+<h3>2.4 · Prova el mode actiu amb lftp</h3>
+<div class="role-box client">
+<span class="role-label client">Client</span>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">lftp — client</span></div><pre><code>set ftp:passive-mode off</code></pre></div>
+<p>➜ Canvia <code>lftp</code> a mode actiu.</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">lftp — client</span></div><pre><code>ls</code></pre></div>
+<p>➜ Torna a llistar. Ara busca:</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">sortida</span></div><pre><code>---&gt; PORT 192,168,1,30,171,205
+&lt;--- 200 PORT command successful.</code></pre></div>
+<p>Ara és el <strong>client</strong> qui dona la seva IP (<code>192.168.1.30</code>) i un port seu, i el servidor s'hi connecta. ✔ El mode actiu també funciona.</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">lftp — client</span></div><pre><code>bye</code></pre></div>
+<p>➜ Tanca la connexió.</p>
+</div>
+<h3>2.5 · Prova-ho amb un client gràfic: FileZilla</h3>
+<div class="role-box client">
+<span class="role-label client">Client</span>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — client</span></div><pre><code>sudo apt install -y filezilla</code></pre></div>
+<p>➜ Instal·la FileZilla. Obre'l des del menú d'aplicacions.</p>
+<p>Obre <strong>Fitxer → Gestor de llocs</strong> (<em>File → Site Manager</em>) → <strong>Lloc nou</strong> i omple la pestanya <strong>General</strong>:</p>
+<table><thead><tr><th>Camp</th><th>Valor</th></tr></thead><tbody><tr><td>Protocol</td><td><strong>FTP</strong> — Protocol de transferència de fitxers</td></tr><tr><td>Amfitrió</td><td><code>ftp.aea4.local</code> · Port <code>21</code></td></tr><tr><td>Xifratge</td><td><strong>Utilitza només FTP pla (insegur)</strong></td></tr><tr><td>Tipus d'inici de sessió</td><td>Normal</td></tr><tr><td>Usuari / Contrasenya</td><td><code>anna</code> i la seva contrasenya</td></tr></tbody></table>
+<p>A la pestanya <strong>Paràmetres de transferència</strong> (<em>Transfer Settings</em>), tria <strong>Mode de transferència: Passiu</strong>. Fes <strong>Connecta</strong>.</p>
+<div class="check"><span class="check-title">🔎 Comprova-ho a FileZilla</span><p>Al registre de missatges de dalt has de veure <code>Ordre: PASV</code> i <code>Resposta: 227 Entering Passive Mode</code>. A la dreta, entra a <code>disseny</code> i arrossega-hi un fitxer des de l'esquerra (el teu ordinador): es puja.</p></div>
+<p>Desconnecta, torna al Gestor de llocs, canvia a <strong>Mode de transferència: Actiu</strong> i torna a connectar.</p>
+<div class="check"><span class="check-title">🔎 Comprova-ho a FileZilla</span><p>Ara el registre diu <code>Ordre: PORT 192,168,1,30,...</code>. Baixa el fitxer que has pujat arrossegant-lo cap a l'esquerra.</p></div>
+</div>
+<div class="callout tip"><span class="ico">💡</span><p>Si FileZilla t'avisa que el servidor <strong>no és segur</strong>, accepta l'avís: és veritat. Ho veuràs al pas següent.</p></div>
+<h3>2.6 · Per què FTP no és segur?</h3>
+<div class="role-box server">
+<span class="role-label server">Administrador → Servidor · per SSH</span>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — admin → servidor (SSH)</span></div><pre><code>sudo apt install -y tcpdump</code></pre></div>
+<p>➜ Instal·la <code>tcpdump</code>, un programa que mostra el trànsit de xarxa que passa per la targeta.</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — admin → servidor (SSH)</span></div><pre><code>sudo tcpdump -i enp2s0 -A port 21</code></pre></div>
+<p>➜ Mostra en text tot el que arriba al port 21 per la targeta interna. Deixa-ho en marxa.</p>
+</div>
+<div class="role-box client">
+<span class="role-label client">Client</span>
+<p>Connecta't un altre cop amb <code>lftp -u anna ftp.aea4.local</code>, fes <code>ls</code> i <code>bye</code>.</p>
+</div>
+<div class="role-box server">
+<span class="role-label server">Administrador → Servidor · per SSH</span>
+<p>Mira la sortida de <code>tcpdump</code>. Entre molts caràcters estranys hi trobaràs:</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">sortida</span></div><pre><code>USER anna
+PASS contrasenya-de-l-anna</code></pre></div>
+<p>L'usuari i la contrasenya viatgen <strong>en text pla</strong>: qualsevol que pugui veure la xarxa els pot llegir. Prem <code>Ctrl+C</code> per aturar <code>tcpdump</code>. A l'<a href="aea4_a2.html">A2</a> faràs servir <strong>SFTP</strong>, que ho xifra tot.</p>
+</div>
+<h3>2.7 · Completa la documentació</h3>
+<div class="role-box server">
+<span class="role-label server">Administrador → Servidor · per SSH</span>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — admin → servidor (SSH)</span></div><pre><code>nano ~/notes-ftp.txt</code></pre></div>
+<p>➜ Afegeix-hi un apartat nou amb els ports i el tallafoc:</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">~/notes-ftp.txt</span></div><pre><code>6. Ports i tallafoc (UFW)
+   21/tcp           control
+   20/tcp           dades en mode actiu
+   40000:40100/tcp  rang passiu (pasv_min_port / pasv_max_port)
+   22/tcp           SSH per administrar
+7. Proves dels modes
+   lftp passiu:  227 Entering Passive Mode ... port =
+   lftp actiu:   PORT ...
+   FileZilla:    passiu OK / actiu OK
+8. Seguretat: amb tcpdump es veu USER i PASS en text pla</code></pre></div>
+</div>
+<div class="state"><span class="state-title">Què tens ara · final de l'A1</span><ol><li>3 màquines amb nom i IP</li><li>SSH admin → servidor</li><li>vsftpd al port 21</li><li>usuaris, grups i chroot</li><li class="new">rang passiu 40000–40100</li><li class="new">UFW amb 22, 20-21 i passiu</li><li class="new">provat amb lftp i FileZilla</li><li class="new">notes-ftp.txt complet</li></ol><p>Tens un servidor FTP complet i documentat. Però les contrasenyes viatgen sense xifrar: a l'A2 ho resoldràs amb SFTP.</p></div>
+</section>
+<section>
+<div class="sec-head"><span class="sec-num">3</span><h2>Comprova que ho tens tot</h2></div>
+<ul class="steps-done"><li><code>sudo ufw status</code> mostra obert el 22, el 20:21 i el 40000:40100.</li><li>Amb <code>lftp</code> i <code>debug 3</code>, en passiu surt <code>227 Entering Passive Mode</code> amb un port dins del rang.</li><li>Amb <code>set ftp:passive-mode off</code>, surt <code>PORT</code> i el llistat funciona.</li><li>FileZilla connecta i transfereix fitxers en mode passiu i en mode actiu.</li><li>Saps explicar què has vist amb <code>tcpdump</code> i per què és un problema.</li></ul>
+</section>
+<section>
+<div class="sec-head"><span class="sec-num">4</span><h2>Repte</h2></div>
+<div class="challenge">
+<p>Fes-ho tu sol, al mateix servidor i amb l'usuari amb el teu nom que vas crear al repte de l'A1.1:</p>
+<ul><li>Canvia el rang passiu a <strong>50000–50010</strong> a <code>vsftpd.conf</code>.</li><li>Ajusta el tallafoc: esborra la regla del rang antic i obre el nou.</li><li>Amb <code>lftp</code> i <code>debug 3</code>, demostra que el port passiu és dins del rang nou. Escriu el càlcul <code>A × 256 + B</code>.</li><li>Amb FileZilla en <strong>mode actiu</strong>, puja un fitxer <code>prova-&lt;el-teu-nom&gt;.txt</code> a la carpeta <code>projectes</code>.</li><li>Esborra temporalment la regla del rang passiu i prova un <code>ls</code> en passiu i en actiu. Apunta a <code>~/notes-ftp.txt</code> què passa en cada mode i per què. Després torna a obrir el rang.</li></ul>
+<div class="check"><span class="check-title">🔎 Com sé que ho tinc bé?</span><p>El port del <code>227</code> és entre 50000 i 50010. Sense la regla, el <code>ls</code> en passiu es queda penjat però en actiu funciona, perquè en actiu és el servidor qui obre la connexió de sortida.</p></div>
+<details class="solution"><summary>Veure solució guiada</summary><div class="sol-body">
+<p>Exemple amb l'usuària <strong>Laura</strong>. Al servidor, a <code>/etc/vsftpd.conf</code>, canvia:</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">/etc/vsftpd.conf</span></div><pre><code>pasv_min_port=50000
+pasv_max_port=50010</code></pre></div>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — admin → servidor (SSH)</span></div><pre><code>sudo systemctl restart vsftpd</code></pre></div>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — admin → servidor (SSH)</span></div><pre><code>sudo ufw delete allow 40000:40100/tcp</code></pre></div>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — admin → servidor (SSH)</span></div><pre><code>sudo ufw allow 50000:50010/tcp</code></pre></div>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — admin → servidor (SSH)</span></div><pre><code>sudo ufw status numbered</code></pre></div>
+<p>Al client:</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — client</span></div><pre><code>lftp -u laura ftp.aea4.local</code></pre></div>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">lftp — client</span></div><pre><code>debug 3
+ls  <span class="c"># 227 Entering Passive Mode (192,168,1,10,195,82) → 195×256+82 = 50002</span>
+bye</code></pre></div>
+<p>A FileZilla, lloc amb usuari <code>laura</code> i <strong>Mode de transferència: Actiu</strong>; arrossega <code>prova-laura.txt</code> a <code>projectes</code>.</p>
+<p>Prova sense la regla:</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — admin → servidor (SSH)</span></div><pre><code>sudo ufw delete allow 50000:50010/tcp</code></pre></div>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">lftp — client</span></div><pre><code>ls                          <span class="c"># passiu: es queda penjat</span>
+set ftp:passive-mode off
+ls                          <span class="c"># actiu: funciona</span></code></pre></div>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — admin → servidor (SSH)</span></div><pre><code>sudo ufw allow 50000:50010/tcp</code></pre></div>
+</div></details>
+</div>
+</section>
+<section>
+<div class="sec-head"><span class="sec-num">5</span><h2>Si alguna cosa falla</h2></div>
+<table><thead><tr><th>Problema</th><th>Solució</th></tr></thead><tbody><tr><td>El <code>ls</code> es queda penjat en mode passiu</td><td>El rang passiu no està obert a UFW, o no coincideix amb <code>pasv_min_port</code>/<code>pasv_max_port</code>. Compara <code>sudo ufw status</code> amb <code>vsftpd.conf</code>.</td></tr><tr><td>T'has quedat fora del servidor en fer <code>ufw enable</code></td><td>No havies obert el 22. Entra per la consola d'IsardVDI al servidor i fes <code>sudo ufw allow 22/tcp</code>.</td></tr><tr><td><code>ufw: command not found</code></td><td>No l'has instal·lat: <code>sudo apt install -y ufw</code>.</td></tr><tr><td>El port del <code>227</code> no és del rang</td><td>No has reiniciat vsftpd després de canviar el rang: <code>sudo systemctl restart vsftpd</code>.</td></tr><tr><td><code>lftp</code> no mostra <code>PASV</code> ni <code>PORT</code></td><td>Falta <code>debug 3</code> abans del <code>ls</code>.</td></tr><tr><td>FileZilla diu <em>Connection refused</em></td><td>Comprova l'amfitrió (<code>ftp.aea4.local</code>), el port (<code>21</code>) i que el client té la línia del servidor a <code>/etc/hosts</code>.</td></tr><tr><td><code>tcpdump</code> no mostra res</td><td>Comprova el nom de la targeta interna amb <code>ip a</code> i fes la prova des del client, no des de l'admin.</td></tr></tbody></table>
+</section>
+
+  <footer>
+    Institut La Mercè · Cicle DAW · M0614 Desplegament d'Aplicacions Web · AEA4 · A1.2
+  </footer>
+
+</div>
+</body>
+</html>
