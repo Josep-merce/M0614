@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AEA4·A3 — SFTP a EC2 integrat amb el servidor web · M0614</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F6F8FB;--surface:#FFFFFF;--ink:#1A2230;--muted:#5A6677;--hairline:#E3E8EF;
+    --accent:#E07B1E;--accent-soft:#FBEFE0;--slate-soft:#EDF1F6;--slate-ink:#3A4658;
+    --admin-bg:#FBEFE0;--admin-border:#F1D7B4;--admin-ink:#A85610;
+    --server-bg:#E1F5EE;--server-border:#9FE1CB;--server-ink:#0F6E56;
+    --client-bg:#E8EFFC;--client-border:#BBD3F0;--client-ink:#1D4E89;
+    --display:"Space Grotesk",-apple-system,BlinkMacSystemFont,sans-serif;
+    --body:"Inter",-apple-system,BlinkMacSystemFont,sans-serif;
+    --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:var(--body);color:var(--ink);background:var(--bg);line-height:1.6;-webkit-font-smoothing:antialiased;padding:clamp(1.5rem,5vw,4.5rem) clamp(1.25rem,5vw,3rem) 3rem}
+  .wrap{max-width:1080px;margin:0 auto}
+
+  .back{font-family:var(--mono);font-size:.78rem;color:var(--muted);text-decoration:none;display:inline-flex;align-items:center;gap:.4rem;margin-bottom:1.4rem;transition:color .2s ease}
+  .back:hover{color:var(--accent)}
+  .back .arrow{transition:transform .22s ease}
+  .back:hover .arrow{transform:translateX(-3px)}
+
+  .eyebrow{font-family:var(--mono);font-size:.74rem;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);display:inline-flex;align-items:center;gap:.55rem}
+  .eyebrow::before{content:"";width:1.6rem;height:2px;background:var(--accent);display:inline-block}
+  .badge{font-family:var(--mono);font-weight:600;font-size:.8rem;letter-spacing:.04em;color:#fff;background:var(--ink);padding:.32rem .6rem;border-radius:7px;display:inline-block;margin-bottom:1rem}
+  h1{font-family:var(--display);font-weight:700;font-size:clamp(1.7rem,4.4vw,2.6rem);letter-spacing:-.02em;line-height:1.08;margin:.5rem 0 0}
+  h1 .code{color:var(--accent)}
+  .lede{color:var(--muted);font-size:clamp(1rem,1.6vw,1.15rem);max-width:62ch;margin-top:1.1rem}
+  .meta{margin-top:1.5rem;display:flex;flex-wrap:wrap;gap:.5rem .55rem;font-family:var(--mono);font-size:.78rem}
+  .pill{border:1px solid var(--hairline);background:var(--surface);color:var(--slate-ink);padding:.4rem .75rem;border-radius:999px}
+  .pill strong{color:var(--ink);font-weight:600}
+  .rule{height:1px;background:var(--hairline);margin:clamp(2rem,5vw,3rem) 0}
+
+  section{margin-top:clamp(2rem,4.5vw,3rem)}
+  .sec-head{display:flex;align-items:baseline;gap:.8rem;margin-bottom:1.1rem}
+  .sec-num{font-family:var(--mono);font-weight:600;font-size:1rem;color:#fff;background:var(--accent);min-width:2rem;height:2rem;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+  h2{font-family:var(--display);font-weight:600;font-size:clamp(1.3rem,2.6vw,1.7rem);letter-spacing:-.01em;line-height:1.2}
+  h3{font-family:var(--display);font-weight:600;font-size:1.1rem;margin:1.8rem 0 .7rem;letter-spacing:-.01em}
+  p{margin:.7rem 0;max-width:72ch}
+  ul,ol{margin:.7rem 0 .7rem 1.3rem;max-width:72ch}
+  li{margin:.4rem 0}
+  a{color:var(--accent)}
+  strong{font-weight:600;color:var(--ink)}
+  code{font-family:var(--mono);font-size:.86em;background:var(--slate-soft);color:var(--slate-ink);padding:.12rem .38rem;border-radius:5px}
+
+  .term{background:#1A2230;border-radius:12px;margin:1rem 0;overflow:hidden;border:1px solid #263042}
+  .term-bar{display:flex;align-items:center;gap:.45rem;padding:.6rem .9rem;background:#11161F;border-bottom:1px solid #263042}
+  .term-bar .dot{width:.7rem;height:.7rem;border-radius:50%}
+  .term-bar .r{background:#ff5f56}.term-bar .y{background:#ffbd2e}.term-bar .g{background:#27c93f}
+  .term-bar .t{font-family:var(--mono);font-size:.72rem;color:#7c8aa0;margin-left:.5rem}
+  .term pre{margin:0;padding:1rem 1.1rem;overflow-x:auto}
+  .term code{font-family:var(--mono);font-size:.84rem;background:none;color:#E6ECF5;padding:0;line-height:1.7}
+  .term .c{color:#7c8aa0}
+  .term .p{color:#E07B1E}
+
+  table{width:100%;border-collapse:collapse;margin:1.1rem 0;font-size:.92rem}
+  th,td{text-align:left;padding:.7rem .85rem;border:1px solid var(--hairline);vertical-align:top}
+  th{background:var(--slate-soft);font-family:var(--display);font-weight:600;color:var(--slate-ink)}
+  tbody tr:nth-child(even){background:#FAFBFC}
+
+  .callout{display:flex;gap:.8rem;padding:1rem 1.1rem;border-radius:12px;margin:1.1rem 0;border:1px solid;font-size:.93rem}
+  .callout .ico{font-size:1.1rem;flex-shrink:0;line-height:1.5}
+  .callout p{margin:0}
+  .callout.tip{background:var(--accent-soft);border-color:#F1D7B4}
+  .callout.warn{background:#FDECEC;border-color:#F4C7C7}
+  .callout.switch{background:#EAF1FB;border-color:#BBD3F0}
+  .callout.switch strong{color:#1D4E89}
+
+  .role-box{border-radius:12px;padding:1.1rem 1.3rem;margin:1.1rem 0;border:1px solid}
+  .role-box.admin{background:var(--admin-bg);border-color:var(--admin-border)}
+  .role-box.server{background:var(--server-bg);border-color:var(--server-border)}
+  .role-box.client{background:var(--client-bg);border-color:var(--client-border)}
+  .role-box.all{background:var(--slate-soft);border-color:var(--hairline)}
+  .role-box > *:first-child{margin-top:0}
+  .role-box > *:last-child{margin-bottom:0}
+  .role-label{font-family:var(--mono);font-size:.7rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;display:block;margin-bottom:.6rem}
+  .role-label.admin{color:var(--admin-ink)}
+  .role-label.server{color:var(--server-ink)}
+  .role-label.client{color:var(--client-ink)}
+  .role-label.all{color:var(--slate-ink)}
+
+  .legend{display:inline;font-size:.86rem;color:var(--slate-ink)}
+  .legend > span{display:inline-block;margin-right:1rem;white-space:nowrap}
+  .legend .sw{display:inline-block;width:.85rem;height:.85rem;border-radius:4px;margin-right:.4rem;vertical-align:-2px;border:1px solid rgba(0,0,0,.12)}
+
+  footer{margin-top:clamp(2.5rem,6vw,4rem);padding-top:1.5rem;border-top:1px solid var(--hairline);color:var(--muted);font-size:.82rem;font-family:var(--mono);letter-spacing:.01em}
+  @media (max-width:680px){table{font-size:.84rem}th,td{padding:.5rem .55rem}}
+  @media (prefers-reduced-motion:reduce){*{transition:none !important;scroll-behavior:auto}}
+
+  .netfig{background:var(--surface);border:1px solid var(--hairline);border-radius:14px;padding:1.2rem 1rem .8rem;margin:1.2rem 0}
+  .netfig svg{width:100%;height:auto;display:block}
+  .netfig figcaption{font-family:var(--mono);font-size:.74rem;color:var(--muted);text-align:center;margin-top:.4rem}
+
+  .check{background:#EAF1FB;border:1px solid #BBD3F0;border-left:5px solid #1D4E89;border-radius:12px;padding:.9rem 1.1rem;margin:1.1rem 0;font-size:.93rem}
+  .check .check-title{font-family:var(--display);font-weight:600;color:#1D4E89;display:block;margin-bottom:.35rem}
+  .check .url{font-family:var(--mono);font-size:.86rem;background:#fff;border:1px solid #BBD3F0;color:#1D4E89;padding:.2rem .5rem;border-radius:6px;display:inline-block;margin:.15rem 0 .45rem}
+  .check p{margin:.3rem 0}
+
+  .machines td:first-child{white-space:nowrap}
+  .steps-done{list-style:none;margin-left:0}
+  .steps-done li::before{content:"☐ ";color:var(--accent);font-weight:600}
+
+  /* AEA4: punt de partida i estat acumulat (A1 seguida) */
+  .start{background:var(--surface);border:1px dashed #C9D3DF;border-radius:12px;padding:1rem 1.2rem;margin:1.1rem 0;font-size:.93rem}
+  .start .start-title{font-family:var(--display);font-weight:600;display:block;margin-bottom:.3rem}
+  .start ul{margin:.4rem 0 0 1.2rem}
+  .state{background:var(--ink);color:#E6ECF5;border-radius:14px;padding:1.1rem 1.3rem;margin:1.6rem 0;font-size:.92rem}
+  .state .state-title{font-family:var(--mono);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);display:block;margin-bottom:.7rem}
+  .state ol{list-style:none;margin:0;display:flex;flex-wrap:wrap;gap:.5rem}
+  .state li{margin:0;background:#263042;border:1px solid #334055;border-radius:8px;padding:.35rem .65rem;font-family:var(--mono);font-size:.78rem}
+  .state li.new{background:var(--accent);border-color:var(--accent);color:#fff}
+  .state p{margin:.7rem 0 0;color:#AEB9C9;font-size:.85rem}
+
+  /* Repte i solució */
+  .challenge{background:var(--surface);border:1px solid var(--hairline);border-left:5px solid var(--accent);border-radius:12px;padding:1.1rem 1.3rem;margin:1.1rem 0}
+  .challenge > *:first-child{margin-top:0}
+  details.solution{margin:1.1rem 0;border:1px solid var(--admin-border);border-radius:12px;background:var(--surface);overflow:hidden}
+  details.solution summary{cursor:pointer;list-style:none;font-family:var(--mono);font-weight:600;font-size:.85rem;color:#fff;background:var(--accent);padding:.7rem 1.1rem;display:flex;align-items:center;gap:.5rem}
+  details.solution summary::-webkit-details-marker{display:none}
+  details.solution summary::before{content:"▸";transition:transform .2s ease}
+  details.solution[open] summary::before{transform:rotate(90deg)}
+  details.solution .sol-body{padding:.4rem 1.2rem 1rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <a class="back" href="aea4.html"><span class="arrow">←</span> Tornar a l'AEA4</a>
+
+  <header>
+    <span class="badge">AEA4 · A3</span>
+    <span class="eyebrow">M0614 · AWS · Debian 13</span>
+    <h1>SFTP a EC2 <span class="code">integrat amb el servidor web</span></h1>
+    <p class="lede">Crearàs una instància Debian 13 al Learner Lab amb Apache i un usuari editor que només pot fer SFTP, tancat a la carpeta del web. El que pugi, Apache ho publicarà a l'instant.</p>
+    <div class="meta"><span class="pill">RA <strong>RA4</strong></span><span class="pill">CA <strong>4.2 · 4.5 · 4.6 · 4.7 · 4.8</strong></span><span class="pill">Instància <strong>servidor-aea4</strong></span><span class="pill">AWS Learner Lab</span></div>
+  </header>
+
+  <div class="rule"></div>
+<section>
+<div class="sec-head"><span class="sec-num">0</span><h2>Què faràs</h2></div>
+<ul><li>Crear una instància <strong>EC2 Debian 13</strong> al Learner Lab d'AWS Academy i instal·lar-hi <strong>Apache</strong>.</li><li>Crear un usuari <strong>editor web</strong> que només pot fer <strong>SFTP</strong> i que queda tancat a la carpeta del web.</li><li>Publicar una pàgina pujant-la per SFTP: el que puges, Apache ho serveix a l'instant.</li></ul>
+<h3>Què necessites</h3>
+<ul><li>Accés al <strong>Learner Lab</strong> d'AWS Academy.</li><li>Un ordinador amb terminal (pot ser una màquina Debian 13 d'IsardVDI) i FileZilla.</li><li>Aquesta activitat <strong>no depèn de l'A1 ni de l'A2</strong>: comença de zero.</li></ul>
+</section>
+<section>
+<div class="sec-head"><span class="sec-num">1</span><h2>SFTP integrat amb el servidor web</h2></div>
+<p>Fins ara, per publicar una web copiaves els fitxers al servidor com a administrador. En una empresa, qui fa la web (un dissenyador, un client) <strong>no ha de ser administrador</strong>: només ha de poder <strong>pujar fitxers a la carpeta del web</strong> i res més.</p>
+<p>Ho farem amb el mateix <strong>SSH</strong> de la instància: OpenSSH porta SFTP de sèrie. Crearem un grup, <code>webeditors</code>, i li direm a SSH que els seus usuaris:</p>
+<ul><li>només poden fer <strong>SFTP</strong> (cap terminal): <code>ForceCommand internal-sftp</code>;</li><li>queden <strong>tancats</strong> a <code>/var/www</code> (chroot): <code>ChrootDirectory /var/www</code>;</li><li>entren amb <strong>contrasenya</strong> (l'administrador, <code>admin</code>, continua entrant amb la clau).</li></ul>
+<figure class="netfig">
+<svg viewBox="0 0 820 300" role="img" aria-label="Des del teu ordinador, l'usuari anna puja fitxers per SFTP al port 22 de la instància EC2. Queden a /var/www/html, i Apache els serveix pel port 80 al navegador de qualsevol persona.">
+<defs><marker id="fO" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#E07B1E"/></marker>
+<marker id="fB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1D4E89"/></marker></defs>
+<rect x="15" y="95" width="170" height="110" rx="12" fill="#FBEFE0" stroke="#A85610" stroke-width="2"/>
+<text x="100" y="128" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-weight="600" font-size="15" fill="#A85610">el teu ordinador</text>
+<text x="100" y="152" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#3A4658">sftp anna@IP</text>
+<text x="100" y="172" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#3A4658">FileZilla</text>
+<line x1="189" y1="150" x2="276" y2="150" stroke="#E07B1E" stroke-width="2.6" marker-end="url(#fO)"/>
+<text x="232" y="140" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="600" font-size="11" fill="#9c5813">SFTP :22</text>
+<rect x="280" y="20" width="350" height="260" rx="16" fill="#E8EFFC" stroke="#1D4E89" stroke-width="2"/>
+<text x="455" y="48" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-weight="600" font-size="15" fill="#1D4E89">instància EC2 · Debian 13</text>
+<rect x="305" y="70" width="300" height="70" rx="10" fill="#FFFFFF" stroke="#BBD3F0"/>
+<text x="455" y="96" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="600" font-size="12.5" fill="#1A2230">sshd · chroot a /var/www</text>
+<text x="455" y="118" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#5A6677">grup webeditors · només SFTP</text>
+<rect x="305" y="160" width="300" height="44" rx="10" fill="#1A2230"/>
+<text x="455" y="187" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="600" font-size="13" fill="#E07B1E">/var/www/html</text>
+<rect x="305" y="222" width="300" height="40" rx="10" fill="#FFFFFF" stroke="#BBD3F0"/>
+<text x="455" y="247" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="600" font-size="12.5" fill="#1A2230">Apache · :80</text>
+<line x1="455" y1="142" x2="455" y2="156" stroke="#9aa4b2" stroke-width="2"/>
+<line x1="455" y1="206" x2="455" y2="218" stroke="#9aa4b2" stroke-width="2"/>
+<line x1="634" y1="242" x2="676" y2="242" stroke="#1D4E89" stroke-width="2.6" marker-end="url(#fB)"/>
+<text x="655" y="232" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="600" font-size="11" fill="#1D4E89">HTTP</text>
+<rect x="680" y="200" width="125" height="84" rx="12" fill="#FFFFFF" stroke="#3A4658" stroke-width="2"/>
+<text x="742" y="234" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-weight="600" font-size="14" fill="#1A2230">navegador</text>
+<text x="742" y="256" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#5A6677">http://IP</text>
+</svg>
+<figcaption>El que l'editor puja per SFTP a /var/www/html és el que Apache ensenya al navegador.</figcaption>
+</figure>
+<div class="callout warn"><span class="ico">⚠️</span><p>Regla del chroot d'SSH: la carpeta on queda tancat l'usuari (<code>/var/www</code>) ha de ser de <code>root</code> i <strong>ningú més hi pot escriure</strong>. Per això l'editor no escriu a <code>/var/www</code>, sinó a la subcarpeta <code>html</code>.</p></div>
+</section>
+<section>
+<div class="sec-head"><span class="sec-num">2</span><h2>Pas a pas</h2></div>
+<div class="callout tip"><span class="ico">💡</span><p>Cada pas ve dins d'una <strong>capsa de color</strong> que diu on l'has de fer: <span class="legend"><span><span class="sw" style="background:var(--admin-bg);border-color:var(--admin-border)"></span>El teu ordinador</span><span><span class="sw" style="background:var(--client-bg);border-color:var(--client-border)"></span>Instància EC2 (per SSH)</span><span><span class="sw" style="background:var(--slate-soft);border-color:var(--hairline)"></span>Consola d'AWS</span></span>.</p></div>
+<h3>2.1 · Obre el Learner Lab</h3>
+<div class="role-box all">
+<span class="role-label all">Consola d'AWS · navegador</span>
+<ul><li>Entra a AWS Academy → el teu curs → <strong>Learner Lab</strong>.</li><li>Fes <strong>Start Lab</strong> i espera que el punt al costat d'<strong>AWS</strong> es posi verd.</li><li>Fes clic a <strong>AWS</strong>: s'obre la consola. Comprova que dalt a la dreta la regió és <strong>N. Virginia (us-east-1)</strong>.</li><li>A <strong>AWS Details</strong>, a <em>SSH key</em>, fes <strong>Download PEM</strong>: es baixa <code>labsuser.pem</code>.</li></ul>
+</div>
+<h3>2.2 · Crea la instància</h3>
+<div class="role-box all">
+<span class="role-label all">Consola d'AWS · navegador</span>
+<p>Ves a <strong>EC2 → Instances → Launch instances</strong> i omple:</p>
+<table><thead><tr><th>Camp</th><th>Valor</th></tr></thead><tbody><tr><td>Name</td><td><code>servidor-aea4</code></td></tr><tr><td>AMI</td><td><strong>Debian</strong> (Quick Start) · Debian 13</td></tr><tr><td>Instance type</td><td><code>t2.micro</code> o <code>t3.micro</code></td></tr><tr><td>Key pair</td><td><code>vockey</code></td></tr><tr><td>Network settings</td><td>Marca <strong>Allow SSH traffic from Anywhere</strong> i <strong>Allow HTTP traffic from the internet</strong></td></tr></tbody></table>
+<p>Fes <strong>Launch instance</strong>. A la llista d'instàncies, espera que l'estat sigui <strong>Running</strong> i copia la <strong>Public IPv4 address</strong>.</p>
+</div>
+<h3>2.3 · Entra a la instància</h3>
+<div class="role-box admin">
+<span class="role-label admin">El teu ordinador</span>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — el teu ordinador</span></div><pre><code>cd ~/Baixades</code></pre></div>
+<p>➜ Ves a la carpeta on s'ha baixat <code>labsuser.pem</code> (pot ser <code>~/Downloads</code>).</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — el teu ordinador</span></div><pre><code>chmod 400 labsuser.pem</code></pre></div>
+<p>➜ Deixa la clau només llegible per tu. SSH no accepta claus que pugui llegir tothom.</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — el teu ordinador</span></div><pre><code>ssh -i labsuser.pem admin@IP_PUBLICA</code></pre></div>
+<p>➜ Entra a la instància amb la clau. A les instàncies Debian l'usuari administrador es diu <code>admin</code>. Canvia <code>IP_PUBLICA</code> per la de la teva instància i escriu <code>yes</code> el primer cop. El <em>prompt</em> passarà a <code>admin@ip-172-...</code>.</p>
+</div>
+<h3>2.4 · Instal·la Apache</h3>
+<div class="role-box client">
+<span class="role-label client">El teu ordinador → Instància EC2 · per SSH</span>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — EC2</span></div><pre><code>sudo apt update</code></pre></div>
+<p>➜ Actualitza la llista de paquets.</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — EC2</span></div><pre><code>sudo apt install -y apache2</code></pre></div>
+<p>➜ Instal·la Apache. Queda engegat al port 80, amb la web a <code>/var/www/html</code>.</p>
+</div>
+<div class="role-box admin">
+<span class="role-label admin">El teu ordinador</span>
+<div class="check"><span class="check-title">🔎 Comprova-ho al navegador</span><span class="url">http://IP_PUBLICA</span><p>Ha de sortir la pàgina de benvinguda d'Apache a Debian, <strong>Apache2 Debian Default Page</strong>.</p></div>
+</div>
+<h3>2.5 · Crea el grup i l'usuari editor</h3>
+<div class="role-box client">
+<span class="role-label client">El teu ordinador → Instància EC2 · per SSH</span>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — EC2</span></div><pre><code>sudo groupadd webeditors</code></pre></div>
+<p>➜ Crea el grup dels editors web.</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — EC2</span></div><pre><code>sudo useradd -M -d /html -s /usr/sbin/nologin -G webeditors anna</code></pre></div>
+<p>➜ Crea l'usuària <code>anna</code>: sense carpeta personal (<code>-M</code>), sense terminal (<code>nologin</code>) i del grup <code>webeditors</code>. El <code>-d /html</code> fa que, un cop tancada a <code>/var/www</code>, comenci directament a la carpeta <code>html</code>.</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — EC2</span></div><pre><code>sudo passwd anna</code></pre></div>
+<p>➜ Li posa contrasenya.</p>
+</div>
+<h3>2.6 · Prepara els permisos de la carpeta web</h3>
+<div class="role-box client">
+<span class="role-label client">El teu ordinador → Instància EC2 · per SSH</span>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — EC2</span></div><pre><code>sudo chown root:webeditors /var/www/html</code></pre></div>
+<p>➜ La carpeta del web passa a ser del grup <code>webeditors</code>.</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — EC2</span></div><pre><code>sudo chmod 2775 /var/www/html</code></pre></div>
+<p>➜ El grup hi pot escriure, tothom (Apache inclòs) hi pot llegir, i el <code>2</code> fa que els fitxers nous siguin del grup.</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — EC2</span></div><pre><code>sudo rm /var/www/html/index.html</code></pre></div>
+<p>➜ Esborra la pàgina de benvinguda d'Apache: és de <code>root</code> i l'editora no la podria substituir.</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — EC2</span></div><pre><code>ls -ld /var/www /var/www/html</code></pre></div>
+<p>➜ Comprova-ho:</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">sortida</span></div><pre><code>drwxr-xr-x  3 root root       ... /var/www        ← de root, ningú més hi escriu (chroot)
+drwxrwsr-x  2 root webeditors ... /var/www/html   ← el grup hi escriu</code></pre></div>
+</div>
+<h3>2.7 · Configura SSH per als editors</h3>
+<div class="role-box client">
+<span class="role-label client">El teu ordinador → Instància EC2 · per SSH</span>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — EC2</span></div><pre><code>sudo nano /etc/ssh/sshd_config</code></pre></div>
+<p>➜ Obre la configuració del servidor SSH. Ves <strong>al final del fitxer</strong> (<code>Ctrl+End</code>) i afegeix-hi aquest bloc:</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">/etc/ssh/sshd_config</span></div><pre><code>Match Group webeditors              <span class="c"># només per als usuaris d'aquest grup</span>
+    ChrootDirectory /var/www        <span class="c"># tancats a /var/www</span>
+    ForceCommand internal-sftp      <span class="c"># només SFTP, cap terminal</span>
+    PasswordAuthentication yes      <span class="c"># entren amb contrasenya</span>
+    AllowTcpForwarding no
+    X11Forwarding no</code></pre></div>
+<div class="callout warn"><span class="ico">⚠️</span><p>El bloc <code>Match</code> ha d'anar <strong>al final</strong>: tot el que hi ha a sota d'un <code>Match</code> només s'aplica a aquell grup.</p></div>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — EC2</span></div><pre><code>sudo sshd -t</code></pre></div>
+<p>➜ Comprova que la configuració no té errors. Si no diu res, és correcta. <strong>No reiniciïs SSH si dona error</strong>: et podries quedar fora.</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — EC2</span></div><pre><code>sudo systemctl restart ssh</code></pre></div>
+<p>➜ Reinicia SSH perquè llegeixi la configuració nova. La teva sessió com a <code>admin</code> no es talla.</p>
+</div>
+<h3>2.8 · Publica una pàgina per SFTP</h3>
+<div class="role-box admin">
+<span class="role-label admin">El teu ordinador</span>
+<p>Obre <strong>un altre terminal</strong> al teu ordinador (deixa l'SSH obert a l'altre).</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — el teu ordinador</span></div><pre><code>mkdir ~/web</code></pre></div>
+<p>➜ Crea la carpeta on prepararàs la web.</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — el teu ordinador</span></div><pre><code>cd ~/web</code></pre></div>
+<p>➜ Entra-hi.</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — el teu ordinador</span></div><pre><code>nano index.html</code></pre></div>
+<p>➜ Crea la pàgina. Escriu-hi:</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">~/web/index.html</span></div><pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="ca"&gt;
+&lt;head&gt;&lt;meta charset="UTF-8"&gt;&lt;title&gt;AEA4 · A3&lt;/title&gt;&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Publicat per SFTP&lt;/h1&gt;
+  &lt;p&gt;Aquesta pàgina l'ha pujada l'usuària anna.&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre></div>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — el teu ordinador</span></div><pre><code>sftp anna@IP_PUBLICA</code></pre></div>
+<p>➜ Es connecta per SFTP com a <code>anna</code>, <strong>amb contrasenya</strong> (sense la clau). El <em>prompt</em> passa a <code>sftp&gt;</code>.</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">sftp</span></div><pre><code>pwd</code></pre></div>
+<p>➜ Diu <code>/html</code>: és <code>/var/www/html</code>, però l'Anna la veu així perquè està tancada a <code>/var/www</code>.</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">sftp</span></div><pre><code>put index.html</code></pre></div>
+<p>➜ Puja la pàgina.</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">sftp</span></div><pre><code>bye</code></pre></div>
+<p>➜ Surt.</p>
+<div class="check"><span class="check-title">🔎 Comprova-ho al navegador</span><span class="url">http://IP_PUBLICA</span><p>Recarrega la pàgina: ara surt <strong>Publicat per SFTP</strong>. Has pujat un fitxer i el servidor web el serveix a l'instant. ✔</p></div>
+</div>
+<h3>2.9 · Prova-ho amb FileZilla</h3>
+<div class="role-box admin">
+<span class="role-label admin">El teu ordinador</span>
+<table><thead><tr><th>Camp</th><th>Valor</th></tr></thead><tbody><tr><td>Amfitrió</td><td><code>sftp://IP_PUBLICA</code></td></tr><tr><td>Nom d'usuari / Contrasenya</td><td><code>anna</code> i la seva contrasenya</td></tr><tr><td>Port</td><td><code>22</code></td></tr></tbody></table>
+<p>Fes <strong>Connexió ràpida</strong> i accepta la clau de l'amfitrió. Edita <code>~/web/index.html</code> amb un canvi teu i arrossega'l a la dreta per sobreescriure'l.</p>
+<div class="check"><span class="check-title">🔎 Comprova-ho al navegador</span><span class="url">http://IP_PUBLICA</span><p>Recarrega: es veu el canvi.</p></div>
+</div>
+<h3>2.10 · Comprova que l'editora està ben tancada</h3>
+<div class="role-box admin">
+<span class="role-label admin">El teu ordinador</span>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — el teu ordinador</span></div><pre><code>ssh anna@IP_PUBLICA</code></pre></div>
+<p>➜ L'Anna prova d'obrir un terminal. Després de la contrasenya, ha de dir <code>This service allows sftp connections only.</code> i tancar. ✔</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — el teu ordinador</span></div><pre><code>sftp anna@IP_PUBLICA</code></pre></div>
+<p>➜ Torna a entrar per SFTP.</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">sftp</span></div><pre><code>cd /etc</code></pre></div>
+<p>➜ Ha de fallar (<code>No such file or directory</code>): dins del seu chroot no hi ha <code>/etc</code>. L'Anna no pot veure res del sistema. ✔ Surt amb <code>bye</code>.</p>
+</div>
+<h3>2.11 · Documenta el servei</h3>
+<div class="role-box client">
+<span class="role-label client">El teu ordinador → Instància EC2 · per SSH</span>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — EC2</span></div><pre><code>nano ~/notes-sftp.txt</code></pre></div>
+<p>➜ Crea les notes a la carpeta de l'administrador (<strong>no</strong> a <code>/var/www/html</code>, que seria públic a Internet). Esquema:</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">~/notes-sftp.txt</span></div><pre><code>SERVEI SFTP + WEB · servidor-aea4 · IP pública ...
+
+1. Programari: Apache (web) + OpenSSH (SFTP integrat)
+2. Bloc Match de /etc/ssh/sshd_config i què fa cada línia
+3. Usuaris i grups
+   usuari  grup        entra amb     carpeta
+   admin   -           clau .pem     tot el sistema
+   anna    webeditors  contrasenya   /var/www (escriu a html)
+4. Permisos: /var/www root 755 · /var/www/html root:webeditors 2775
+5. Security Group: ports oberts i des d'on
+6. Com es publica un canvi a la web
+7. Incidències</code></pre></div>
+</div>
+<h3>2.12 · En acabar</h3>
+<div class="role-box all">
+<span class="role-label all">Consola d'AWS · navegador</span>
+<p>Si no continues ara, a <strong>EC2 → Instances</strong> selecciona <code>servidor-aea4</code> i fes <strong>Instance state → Stop instance</strong>. Quan l'engeguis un altre dia, <strong>la IP pública haurà canviat</strong>. Quan hagis acabat l'activitat del tot, fes <strong>Terminate instance</strong>.</p>
+</div>
+</section>
+<section>
+<div class="sec-head"><span class="sec-num">3</span><h2>Comprova que ho tens tot</h2></div>
+<ul class="steps-done"><li><code>http://IP_PUBLICA</code> mostra la pàgina que has pujat per SFTP.</li><li><code>anna</code> puja fitxers amb <code>sftp</code> i amb FileZilla.</li><li><code>ssh anna@IP_PUBLICA</code> diu <em>This service allows sftp connections only</em>.</li><li>Dins d'<code>sftp</code>, l'Anna no pot anar a <code>/etc</code>.</li><li><code>admin</code> continua entrant per SSH amb <code>labsuser.pem</code>.</li><li>Tens <code>~/notes-sftp.txt</code> a la instància.</li></ul>
+</section>
+<section>
+<div class="sec-head"><span class="sec-num">4</span><h2>Repte</h2></div>
+<div class="challenge">
+<p>Fes-ho tu sol, a la mateixa instància:</p>
+<ul><li>Crea l'usuari <code>editor-&lt;el-teu-nom&gt;</code>, del grup <code>webeditors</code>.</li><li>Prepara al teu ordinador un minisite amb el teu nom: <code>index.html</code>, <code>estil.css</code> i una carpeta <code>img</code> amb una imatge que la pàgina mostri.</li><li>Puja-ho tot <strong>des del terminal</strong> amb <code>sftp</code> (pista: <code>put -r</code> puja una carpeta sencera).</li><li>Al <strong>Security Group</strong> de la instància, canvia la regla del port 22 perquè només hi puguis entrar des de <strong>la teva IP</strong> (<em>My IP</em>). El port 80 ha de continuar obert a tothom.</li><li>Afegeix l'usuari nou i la regla nova a <code>~/notes-sftp.txt</code>.</li></ul>
+<div class="check"><span class="check-title">🔎 Com sé que ho tinc bé?</span><span class="url">http://IP_PUBLICA</span><p>Es veu el teu minisite amb estils i imatge. Al Security Group, el 22 té com a origen <code>la-teva-IP/32</code>, i el 80 <code>0.0.0.0/0</code>.</p></div>
+<details class="solution"><summary>Veure solució guiada</summary><div class="sol-body">
+<p>Exemple amb l'usuària <strong>Laura</strong>. A la instància:</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — EC2</span></div><pre><code>sudo useradd -M -d /html -s /usr/sbin/nologin -G webeditors editor-laura</code></pre></div>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — EC2</span></div><pre><code>sudo passwd editor-laura</code></pre></div>
+<p>Al teu ordinador, a <code>~/web</code> (amb <code>index.html</code>, <code>estil.css</code> i <code>img/foto.png</code>; l'<code>index.html</code> enllaça <code>estil.css</code> i mostra <code>img/foto.png</code>):</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — el teu ordinador</span></div><pre><code>cd ~/web</code></pre></div>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — el teu ordinador</span></div><pre><code>sftp editor-laura@IP_PUBLICA</code></pre></div>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">sftp</span></div><pre><code>put index.html
+put estil.css
+put -r img
+ls -l
+bye</code></pre></div>
+<p>Security Group: <strong>EC2 → Instances → servidor-aea4 → Security → Security groups → Edit inbound rules</strong>. A la regla <strong>SSH</strong>, canvia <em>Source</em> a <strong>My IP</strong> i desa.</p>
+</div></details>
+</div>
+</section>
+<section>
+<div class="sec-head"><span class="sec-num">5</span><h2>Si alguna cosa falla</h2></div>
+<table><thead><tr><th>Problema</th><th>Solució</th></tr></thead><tbody><tr><td><code>UNPROTECTED PRIVATE KEY FILE!</code></td><td>Falta <code>chmod 400 labsuser.pem</code> (pas 2.3).</td></tr><tr><td><code>Permission denied (publickey)</code> amb <code>anna</code></td><td>SSH no accepta contrasenya per a ella: falta <code>PasswordAuthentication yes</code> dins del bloc <code>Match</code>, o no has reiniciat SSH.</td></tr><tr><td><code>sftp</code> es connecta i es talla de seguida (<em>Connection closed</em>)</td><td>Problema amb el chroot. Mira el motiu amb <code>sudo journalctl -u ssh -n 20</code>: si diu <em>bad ownership or modes for chroot directory</em>, fes <code>sudo chown root:root /var/www</code> i <code>sudo chmod 755 /var/www</code>.</td></tr><tr><td><code>sudo sshd -t</code> dona error</td><td>Hi ha una falta d'escriptura al bloc <code>Match</code>. Corregeix-la abans de reiniciar SSH.</td></tr><tr><td><code>sshd -t</code> diu <em>Directive ... is not allowed within a Match block</em></td><td>Has posat el <code>Match</code> a mig fitxer i hi han quedat a sota opcions generals. Mou el bloc al final del fitxer.</td></tr><tr><td><code>put</code> diu <em>Permission denied</em></td><td>L'usuari no és de <code>webeditors</code> (<code>id anna</code>), o <code>/var/www/html</code> no té <code>2775</code>. Si vols sobreescriure un fitxer de <code>root</code>, esborra'l abans com a <code>admin</code>.</td></tr><tr><td>El navegador no carrega <code>http://IP</code></td><td>Comprova que el Security Group té el port 80 obert i que escrius <code>http://</code>, no <code>https://</code>.</td></tr><tr><td><code>ssh</code> es queda penjat després de posar <em>My IP</em></td><td>Has canviat de xarxa (de casa a l'institut) i la teva IP és una altra. Torna a editar la regla i tria <em>My IP</em> un altre cop.</td></tr><tr><td>No trobo l'AMI Debian 13</td><td>A <em>Browse more AMIs</em>, busca <code>debian-13</code> al catàleg (<em>AWS Marketplace</em> o <em>Community AMIs</em> de l'editor Debian).</td></tr></tbody></table>
+</section>
+
+  <footer>
+    Institut La Mercè · Cicle DAW · M0614 Desplegament d'Aplicacions Web · AEA4 · A3
+  </footer>
+
+</div>
+</body>
+</html>

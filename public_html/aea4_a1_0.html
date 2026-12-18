@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AEA4·A1.0 — Prepara les tres màquines · M0614</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F6F8FB;--surface:#FFFFFF;--ink:#1A2230;--muted:#5A6677;--hairline:#E3E8EF;
+    --accent:#E07B1E;--accent-soft:#FBEFE0;--slate-soft:#EDF1F6;--slate-ink:#3A4658;
+    --admin-bg:#FBEFE0;--admin-border:#F1D7B4;--admin-ink:#A85610;
+    --server-bg:#E1F5EE;--server-border:#9FE1CB;--server-ink:#0F6E56;
+    --client-bg:#E8EFFC;--client-border:#BBD3F0;--client-ink:#1D4E89;
+    --display:"Space Grotesk",-apple-system,BlinkMacSystemFont,sans-serif;
+    --body:"Inter",-apple-system,BlinkMacSystemFont,sans-serif;
+    --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:var(--body);color:var(--ink);background:var(--bg);line-height:1.6;-webkit-font-smoothing:antialiased;padding:clamp(1.5rem,5vw,4.5rem) clamp(1.25rem,5vw,3rem) 3rem}
+  .wrap{max-width:1080px;margin:0 auto}
+
+  .back{font-family:var(--mono);font-size:.78rem;color:var(--muted);text-decoration:none;display:inline-flex;align-items:center;gap:.4rem;margin-bottom:1.4rem;transition:color .2s ease}
+  .back:hover{color:var(--accent)}
+  .back .arrow{transition:transform .22s ease}
+  .back:hover .arrow{transform:translateX(-3px)}
+
+  .eyebrow{font-family:var(--mono);font-size:.74rem;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);display:inline-flex;align-items:center;gap:.55rem}
+  .eyebrow::before{content:"";width:1.6rem;height:2px;background:var(--accent);display:inline-block}
+  .badge{font-family:var(--mono);font-weight:600;font-size:.8rem;letter-spacing:.04em;color:#fff;background:var(--ink);padding:.32rem .6rem;border-radius:7px;display:inline-block;margin-bottom:1rem}
+  h1{font-family:var(--display);font-weight:700;font-size:clamp(1.7rem,4.4vw,2.6rem);letter-spacing:-.02em;line-height:1.08;margin:.5rem 0 0}
+  h1 .code{color:var(--accent)}
+  .lede{color:var(--muted);font-size:clamp(1rem,1.6vw,1.15rem);max-width:62ch;margin-top:1.1rem}
+  .meta{margin-top:1.5rem;display:flex;flex-wrap:wrap;gap:.5rem .55rem;font-family:var(--mono);font-size:.78rem}
+  .pill{border:1px solid var(--hairline);background:var(--surface);color:var(--slate-ink);padding:.4rem .75rem;border-radius:999px}
+  .pill strong{color:var(--ink);font-weight:600}
+  .rule{height:1px;background:var(--hairline);margin:clamp(2rem,5vw,3rem) 0}
+
+  section{margin-top:clamp(2rem,4.5vw,3rem)}
+  .sec-head{display:flex;align-items:baseline;gap:.8rem;margin-bottom:1.1rem}
+  .sec-num{font-family:var(--mono);font-weight:600;font-size:1rem;color:#fff;background:var(--accent);min-width:2rem;height:2rem;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+  h2{font-family:var(--display);font-weight:600;font-size:clamp(1.3rem,2.6vw,1.7rem);letter-spacing:-.01em;line-height:1.2}
+  h3{font-family:var(--display);font-weight:600;font-size:1.1rem;margin:1.8rem 0 .7rem;letter-spacing:-.01em}
+  p{margin:.7rem 0;max-width:72ch}
+  ul,ol{margin:.7rem 0 .7rem 1.3rem;max-width:72ch}
+  li{margin:.4rem 0}
+  a{color:var(--accent)}
+  strong{font-weight:600;color:var(--ink)}
+  code{font-family:var(--mono);font-size:.86em;background:var(--slate-soft);color:var(--slate-ink);padding:.12rem .38rem;border-radius:5px}
+
+  .term{background:#1A2230;border-radius:12px;margin:1rem 0;overflow:hidden;border:1px solid #263042}
+  .term-bar{display:flex;align-items:center;gap:.45rem;padding:.6rem .9rem;background:#11161F;border-bottom:1px solid #263042}
+  .term-bar .dot{width:.7rem;height:.7rem;border-radius:50%}
+  .term-bar .r{background:#ff5f56}.term-bar .y{background:#ffbd2e}.term-bar .g{background:#27c93f}
+  .term-bar .t{font-family:var(--mono);font-size:.72rem;color:#7c8aa0;margin-left:.5rem}
+  .term pre{margin:0;padding:1rem 1.1rem;overflow-x:auto}
+  .term code{font-family:var(--mono);font-size:.84rem;background:none;color:#E6ECF5;padding:0;line-height:1.7}
+  .term .c{color:#7c8aa0}
+  .term .p{color:#E07B1E}
+
+  table{width:100%;border-collapse:collapse;margin:1.1rem 0;font-size:.92rem}
+  th,td{text-align:left;padding:.7rem .85rem;border:1px solid var(--hairline);vertical-align:top}
+  th{background:var(--slate-soft);font-family:var(--display);font-weight:600;color:var(--slate-ink)}
+  tbody tr:nth-child(even){background:#FAFBFC}
+
+  .callout{display:flex;gap:.8rem;padding:1rem 1.1rem;border-radius:12px;margin:1.1rem 0;border:1px solid;font-size:.93rem}
+  .callout .ico{font-size:1.1rem;flex-shrink:0;line-height:1.5}
+  .callout p{margin:0}
+  .callout.tip{background:var(--accent-soft);border-color:#F1D7B4}
+  .callout.warn{background:#FDECEC;border-color:#F4C7C7}
+  .callout.switch{background:#EAF1FB;border-color:#BBD3F0}
+  .callout.switch strong{color:#1D4E89}
+
+  .role-box{border-radius:12px;padding:1.1rem 1.3rem;margin:1.1rem 0;border:1px solid}
+  .role-box.admin{background:var(--admin-bg);border-color:var(--admin-border)}
+  .role-box.server{background:var(--server-bg);border-color:var(--server-border)}
+  .role-box.client{background:var(--client-bg);border-color:var(--client-border)}
+  .role-box.all{background:var(--slate-soft);border-color:var(--hairline)}
+  .role-box > *:first-child{margin-top:0}
+  .role-box > *:last-child{margin-bottom:0}
+  .role-label{font-family:var(--mono);font-size:.7rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;display:block;margin-bottom:.6rem}
+  .role-label.admin{color:var(--admin-ink)}
+  .role-label.server{color:var(--server-ink)}
+  .role-label.client{color:var(--client-ink)}
+  .role-label.all{color:var(--slate-ink)}
+
+  .legend{display:inline;font-size:.86rem;color:var(--slate-ink)}
+  .legend > span{display:inline-block;margin-right:1rem;white-space:nowrap}
+  .legend .sw{display:inline-block;width:.85rem;height:.85rem;border-radius:4px;margin-right:.4rem;vertical-align:-2px;border:1px solid rgba(0,0,0,.12)}
+
+  footer{margin-top:clamp(2.5rem,6vw,4rem);padding-top:1.5rem;border-top:1px solid var(--hairline);color:var(--muted);font-size:.82rem;font-family:var(--mono);letter-spacing:.01em}
+  @media (max-width:680px){table{font-size:.84rem}th,td{padding:.5rem .55rem}}
+  @media (prefers-reduced-motion:reduce){*{transition:none !important;scroll-behavior:auto}}
+
+  .netfig{background:var(--surface);border:1px solid var(--hairline);border-radius:14px;padding:1.2rem 1rem .8rem;margin:1.2rem 0}
+  .netfig svg{width:100%;height:auto;display:block}
+  .netfig figcaption{font-family:var(--mono);font-size:.74rem;color:var(--muted);text-align:center;margin-top:.4rem}
+
+  .check{background:#EAF1FB;border:1px solid #BBD3F0;border-left:5px solid #1D4E89;border-radius:12px;padding:.9rem 1.1rem;margin:1.1rem 0;font-size:.93rem}
+  .check .check-title{font-family:var(--display);font-weight:600;color:#1D4E89;display:block;margin-bottom:.35rem}
+  .check .url{font-family:var(--mono);font-size:.86rem;background:#fff;border:1px solid #BBD3F0;color:#1D4E89;padding:.2rem .5rem;border-radius:6px;display:inline-block;margin:.15rem 0 .45rem}
+  .check p{margin:.3rem 0}
+
+  .machines td:first-child{white-space:nowrap}
+  .steps-done{list-style:none;margin-left:0}
+  .steps-done li::before{content:"☐ ";color:var(--accent);font-weight:600}
+
+  /* AEA4: punt de partida i estat acumulat (A1 seguida) */
+  .start{background:var(--surface);border:1px dashed #C9D3DF;border-radius:12px;padding:1rem 1.2rem;margin:1.1rem 0;font-size:.93rem}
+  .start .start-title{font-family:var(--display);font-weight:600;display:block;margin-bottom:.3rem}
+  .start ul{margin:.4rem 0 0 1.2rem}
+  .state{background:var(--ink);color:#E6ECF5;border-radius:14px;padding:1.1rem 1.3rem;margin:1.6rem 0;font-size:.92rem}
+  .state .state-title{font-family:var(--mono);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);display:block;margin-bottom:.7rem}
+  .state ol{list-style:none;margin:0;display:flex;flex-wrap:wrap;gap:.5rem}
+  .state li{margin:0;background:#263042;border:1px solid #334055;border-radius:8px;padding:.35rem .65rem;font-family:var(--mono);font-size:.78rem}
+  .state li.new{background:var(--accent);border-color:var(--accent);color:#fff}
+  .state p{margin:.7rem 0 0;color:#AEB9C9;font-size:.85rem}
+
+  /* Repte i solució */
+  .challenge{background:var(--surface);border:1px solid var(--hairline);border-left:5px solid var(--accent);border-radius:12px;padding:1.1rem 1.3rem;margin:1.1rem 0}
+  .challenge > *:first-child{margin-top:0}
+  details.solution{margin:1.1rem 0;border:1px solid var(--admin-border);border-radius:12px;background:var(--surface);overflow:hidden}
+  details.solution summary{cursor:pointer;list-style:none;font-family:var(--mono);font-weight:600;font-size:.85rem;color:#fff;background:var(--accent);padding:.7rem 1.1rem;display:flex;align-items:center;gap:.5rem}
+  details.solution summary::-webkit-details-marker{display:none}
+  details.solution summary::before{content:"▸";transition:transform .2s ease}
+  details.solution[open] summary::before{transform:rotate(90deg)}
+  details.solution .sol-body{padding:.4rem 1.2rem 1rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <a class="back" href="aea4.html"><span class="arrow">←</span> Tornar a l'AEA4</a>
+
+  <header>
+    <span class="badge">AEA4 · A1.0</span>
+    <span class="eyebrow">M0614 · Linux · Debian 13</span>
+    <h1>Prepara les tres màquines: <span class="code">noms, IP fixes i SSH</span></h1>
+    <p class="lede">Muntaràs l'escenari de l'AEA4: tres màquines Debian 13 (client, administrador i servidor) connectades per una xarxa interna amb IP fixes, i l'accés per SSH al servidor.</p>
+    <div class="meta"><span class="pill">RA <strong>RA4</strong></span><span class="pill">Activitat de <strong>preparació</strong></span><span class="pill">3 màquines</span><span class="pill">Part <strong>1 de 3</strong> de l'A1</span></div>
+  </header>
+
+  <div class="rule"></div>
+<section>
+<div class="sec-head"><span class="sec-num">0</span><h2>Què faràs</h2></div>
+<ul><li>Posar un <strong>nom</strong> a cada màquina perquè sàpigues sempre on ets.</li><li>Posar una <strong>IP fixa</strong> a la targeta interna de cada màquina.</li><li>Fer que les màquines es trobin pel <strong>nom</strong>, no només per la IP.</li><li>Instal·lar <strong>SSH</strong> al servidor i entrar-hi des de l'administrador.</li></ul>
+<h3>Què necessites</h3>
+<ul><li>Tres màquines <strong>Debian 13</strong> a IsardVDI, cadascuna amb dues targetes de xarxa: <em>default</em> (Internet) i <em>interna</em>. El client ha de tenir escriptori (farem servir FileZilla).</li><li>Saber fer servir <code>sudo</code> i <code>nano</code>.</li></ul>
+<div class="callout tip"><span class="ico">🔗</span><p>L'A1 té tres parts <strong>seguides</strong>: A1.0 → A1.1 → A1.2. Cada part continua sobre el que has fet a l'anterior, així que <strong>no esborris les màquines</strong> en acabar.</p></div>
+</section>
+<section>
+<div class="sec-head"><span class="sec-num">1</span><h2>Les tres màquines</h2></div>
+<p>A l'AEA4 muntarem un <strong>servidor de fitxers</strong>: una màquina on els usuaris pugen i baixen fitxers des d'una altra. Cada màquina té una feina:</p>
+<table class="machines"><thead><tr><th>Màquina</th><th>Nom</th><th>IP interna</th><th>Què hi farem</th></tr></thead><tbody><tr><td><strong>Client</strong></td><td><code>client</code></td><td><code>192.168.1.30</code></td><td>Connectar-se al servidor amb <code>lftp</code> (terminal) i FileZilla (gràfic).</td></tr><tr><td><strong>Administrador</strong></td><td><code>admin</code></td><td><code>192.168.1.20</code></td><td>Entrar per SSH al servidor per configurar-lo.</td></tr><tr><td><strong>Servidor FTP</strong></td><td><code>servidor</code></td><td><code>192.168.1.10</code></td><td>El servidor de fitxers <strong>vsftpd</strong> (A1.1 i A1.2).</td></tr></tbody></table>
+<figure class="netfig">
+<svg viewBox="0 0 820 400" role="img" aria-label="Tres màquines Debian 13: client 192.168.1.30, servidor 192.168.1.10 i admin 192.168.1.20. Totes surten a Internet per enp1s0 i es connecten per enp2s0 a la xarxa interna 192.168.1.0/24.">
+<ellipse cx="410" cy="44" rx="90" ry="28" fill="#EDF1F6" stroke="#D6DEE8"/>
+<text x="410" y="50" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="14" fill="#3A4658">Internet</text>
+<g>
+<rect x="40" y="150" width="190" height="112" rx="12" fill="#FFFFFF" stroke="#1D4E89" stroke-width="2"/>
+<rect x="40" y="150" width="190" height="30" rx="12" fill="#1D4E89"/>
+<rect x="40" y="168" width="190" height="12" fill="#1D4E89"/>
+<text x="135" y="170" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-weight="600" font-size="14" fill="#FFFFFF">client</text>
+<text x="135" y="206" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.5" fill="#5A6677">lftp · FileZilla</text>
+<text x="135" y="232" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="600" font-size="14" fill="#1A2230">192.168.1.30</text>
+<text x="135" y="251" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#9aa4b2">enp2s0 · interna</text>
+</g>
+<line x1="135" y1="262" x2="135" y2="330" stroke="#3A4658" stroke-width="1.8"/>
+<circle cx="135" cy="330" r="4" fill="#3A4658"/>
+<path d="M410,72 C272,105 135,110 135,150" fill="none" stroke="#9aa4b2" stroke-width="1.6" stroke-dasharray="5 5"/>
+<g>
+<rect x="315" y="150" width="190" height="112" rx="12" fill="#FFFFFF" stroke="#0F6E56" stroke-width="2"/>
+<rect x="315" y="150" width="190" height="30" rx="12" fill="#0F6E56"/>
+<rect x="315" y="168" width="190" height="12" fill="#0F6E56"/>
+<text x="410" y="170" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-weight="600" font-size="14" fill="#FFFFFF">servidor</text>
+<text x="410" y="206" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.5" fill="#5A6677">vsftpd · servidor FTP</text>
+<text x="410" y="232" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="600" font-size="14" fill="#1A2230">192.168.1.10</text>
+<text x="410" y="251" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#9aa4b2">enp2s0 · interna</text>
+</g>
+<line x1="410" y1="262" x2="410" y2="330" stroke="#3A4658" stroke-width="1.8"/>
+<circle cx="410" cy="330" r="4" fill="#3A4658"/>
+<path d="M410,72 C410,105 410,110 410,150" fill="none" stroke="#9aa4b2" stroke-width="1.6" stroke-dasharray="5 5"/>
+<g>
+<rect x="590" y="150" width="190" height="112" rx="12" fill="#FFFFFF" stroke="#A85610" stroke-width="2"/>
+<rect x="590" y="150" width="190" height="30" rx="12" fill="#A85610"/>
+<rect x="590" y="168" width="190" height="12" fill="#A85610"/>
+<text x="685" y="170" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-weight="600" font-size="14" fill="#FFFFFF">admin</text>
+<text x="685" y="206" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.5" fill="#5A6677">Administrador · SSH</text>
+<text x="685" y="232" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="600" font-size="14" fill="#1A2230">192.168.1.20</text>
+<text x="685" y="251" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#9aa4b2">enp2s0 · interna</text>
+</g>
+<line x1="685" y1="262" x2="685" y2="330" stroke="#3A4658" stroke-width="1.8"/>
+<circle cx="685" cy="330" r="4" fill="#3A4658"/>
+<path d="M410,72 C547,105 685,110 685,150" fill="none" stroke="#9aa4b2" stroke-width="1.6" stroke-dasharray="5 5"/>
+<rect x="270" y="112" width="280" height="22" rx="6" fill="#FFFFFF"/>
+<text x="410" y="127" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#7c8aa0">enp1s0 · default · DHCP (no la toquem)</text>
+<line x1="60" y1="330" x2="760" y2="330" stroke="#3A4658" stroke-width="1.8"/>
+<rect x="285" y="346" width="250" height="30" rx="8" fill="#EDF1F6" stroke="#D6DEE8"/>
+<text x="410" y="366" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="600" font-size="13" fill="#3A4658">Xarxa interna · 192.168.1.0/24</text>
+</svg>
+<figcaption>Cada màquina té una IP fixa a la xarxa interna. La targeta default només serveix per baixar paquets d'Internet.</figcaption>
+</figure>
+</section>
+<section>
+<div class="sec-head"><span class="sec-num">2</span><h2>Pas a pas</h2></div>
+<div class="callout tip"><span class="ico">💡</span><p>Cada pas ve dins d'una <strong>capsa de color</strong> que diu a quina màquina l'has de fer: <span class="legend"><span><span class="sw" style="background:var(--client-bg);border-color:var(--client-border)"></span>Client</span><span><span class="sw" style="background:var(--admin-bg);border-color:var(--admin-border)"></span>Administrador</span><span><span class="sw" style="background:var(--server-bg);border-color:var(--server-border)"></span>Servidor FTP</span><span><span class="sw" style="background:var(--slate-soft);border-color:var(--hairline)"></span>Diverses màquines</span></span>.</p></div>
+<h3>2.1 · Posa nom a cada màquina</h3>
+<div class="role-box all">
+<span class="role-label all">Totes les màquines · cadascuna amb el seu nom</span>
+<p>Totes les màquines d'IsardVDI surten amb el mateix nom i és fàcil equivocar-se. Posa a cada una el seu nom de la taula: <code>client</code>, <code>admin</code> o <code>servidor</code>. Exemple per a la màquina <strong>servidor</strong>:</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash</span></div><pre><code>sudo hostnamectl set-hostname servidor</code></pre></div>
+<p>➜ Canvia el nom de la màquina a <code>servidor</code>.</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash</span></div><pre><code>sudo nano /etc/hosts</code></pre></div>
+<p>➜ Obre la llista de noms de la màquina. Busca la línia que comença per <code>127.0.1.1</code> i canvia el nom antic pel nou:</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">/etc/hosts</span></div><pre><code>127.0.1.1   servidor        <span class="c"># abans hi deia el nom antic</span></code></pre></div>
+<p>Desa (<code>Ctrl+O</code>, <code>Enter</code>) i surt (<code>Ctrl+X</code>). Tanca el terminal i obre'n un de nou: el <em>prompt</em> ja dirà <code>isard@servidor</code>.</p>
+</div>
+<h3>2.2 · Posa la IP fixa a la targeta interna</h3>
+<div class="role-box all">
+<span class="role-label all">Totes les màquines · exemple: servidor</span>
+<p>Debian 13 amb escriptori gestiona la xarxa amb <strong>NetworkManager</strong>. L'ordre per configurar-lo des del terminal és <code>nmcli</code>.</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash</span></div><pre><code>nmcli device status</code></pre></div>
+<p>➜ Llista les targetes de xarxa. Hi ha d'haver <code>enp1s0</code> (Internet) i <code>enp2s0</code> (interna). Si els noms són diferents, fes servir el de la targeta interna a les ordres següents.</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash</span></div><pre><code>sudo nmcli connection add type ethernet ifname enp2s0 con-name interna ipv4.method manual ipv4.addresses 192.168.1.10/24</code></pre></div>
+<p>➜ Crea una connexió anomenada <code>interna</code> per a la targeta <code>enp2s0</code> amb IP fixa. Canvia la IP per la de la teva màquina: servidor <code>.10</code>, admin <code>.20</code>, client <code>.30</code>.</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash</span></div><pre><code>sudo nmcli connection up interna</code></pre></div>
+<p>➜ Activa la connexió. Ha de dir <em>Connection successfully activated</em>.</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash</span></div><pre><code>ip a show enp2s0</code></pre></div>
+<p>➜ Ha de sortir la línia <code>inet 192.168.1.10/24</code> (o la IP de la màquina on ets).</p>
+</div>
+<div class="callout warn"><span class="ico">⚠️</span><p>No toquis <code>enp1s0</code>: és la que et dona Internet per instal·lar paquets.</p></div>
+<h3>2.3 · Fes que les màquines es trobin pel nom</h3>
+<div class="role-box all">
+<span class="role-label all">Totes les màquines · a les tres</span>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash</span></div><pre><code>sudo nano /etc/hosts</code></pre></div>
+<p>➜ Afegeix al final aquestes tres línies. Així pots escriure <code>servidor</code> en lloc de <code>192.168.1.10</code>:</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">/etc/hosts</span></div><pre><code>192.168.1.10   servidor   ftp.aea4.local
+192.168.1.20   admin
+192.168.1.30   client</code></pre></div>
+<p>El nom <code>ftp.aea4.local</code> és el que farà servir el client per connectar-se al servidor FTP, com si fos un domini de veritat.</p>
+</div>
+<h3>2.4 · Comprova que les màquines es veuen</h3>
+<div class="role-box admin">
+<span class="role-label admin">Administrador</span>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — admin</span></div><pre><code>ping -c 3 servidor</code></pre></div>
+<p>➜ Envia 3 paquets de prova al servidor pel nom. Si reps respostes (<code>0% packet loss</code>), la xarxa i els noms funcionen.</p>
+</div>
+<div class="role-box client">
+<span class="role-label client">Client</span>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — client</span></div><pre><code>ping -c 3 ftp.aea4.local</code></pre></div>
+<p>➜ El client també ha de trobar el servidor pel nom <code>ftp.aea4.local</code>.</p>
+</div>
+<h3>2.5 · Instal·la SSH al servidor</h3>
+<div class="role-box server">
+<span class="role-label server">Servidor · a la mateixa màquina</span>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — servidor</span></div><pre><code>sudo apt update</code></pre></div>
+<p>➜ Actualitza la llista de paquets.</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — servidor</span></div><pre><code>sudo apt install -y openssh-server</code></pre></div>
+<p>➜ Instal·la el servidor SSH, que permet entrar a la màquina des d'una altra. Si ja hi era, no passa res.</p>
+</div>
+<h3>2.6 · Entra per SSH des de l'administrador</h3>
+<div class="role-box admin">
+<span class="role-label admin">Administrador</span>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — admin</span></div><pre><code>ssh isard@servidor</code></pre></div>
+<p>➜ Entra al <strong>servidor</strong>. El primer cop escriu <code>yes</code> i després la contrasenya de l'usuari <code>isard</code>. El <em>prompt</em> passarà a <code>isard@servidor</code>.</p>
+<div class="term"><div class="term-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="t">bash — admin → servidor (SSH)</span></div><pre><code>exit</code></pre></div>
+<p>➜ Surt del servidor i tornes a l'admin.</p>
+</div>
+<div class="callout switch"><span class="ico">💻→</span><p>A partir d'ara, <strong>el servidor es configura sempre des de l'admin per SSH</strong>. Mira sempre el <em>prompt</em> abans d'escriure: <code>isard@admin</code>, <code>isard@servidor</code> o <code>isard@client</code> et diu on s'executarà l'ordre.</p></div>
+<div class="state"><span class="state-title">Què tens ara · final de l'A1.0</span><ol><li class="new">3 màquines amb nom</li><li class="new">IP fixes 192.168.1.x</li><li class="new">noms a /etc/hosts</li><li class="new">SSH admin → servidor</li></ol><p>A l'A1.1 instal·laràs el servidor FTP sobre aquesta xarxa.</p></div>
+</section>
+<section>
+<div class="sec-head"><span class="sec-num">3</span><h2>Comprova que ho tens tot</h2></div>
+<ul class="steps-done"><li>Cada màquina té el seu nom: el <em>prompt</em> diu <code>client</code>, <code>admin</code> o <code>servidor</code>.</li><li><code>ip a show enp2s0</code> mostra la IP correcta a cada màquina.</li><li>Des de l'admin, <code>ping -c 3 servidor</code> respon.</li><li>Des del client, <code>ping -c 3 ftp.aea4.local</code> respon.</li><li>Des de l'admin entres per SSH al servidor amb <code>ssh isard@servidor</code>.</li></ul>
+</section>
+<section>
+<div class="sec-head"><span class="sec-num">4</span><h2>Si alguna cosa falla</h2></div>
+<table><thead><tr><th>Problema</th><th>Solució</th></tr></thead><tbody><tr><td><code>nmcli: command not found</code></td><td>La màquina no té NetworkManager. Edita <code>/etc/network/interfaces</code> i afegeix al final <code>auto enp2s0</code>, <code>iface enp2s0 inet static</code> i <code>    address 192.168.1.10/24</code> (tres línies). Després, <code>sudo systemctl restart networking</code>.</td></tr><tr><td><code>nmcli</code> diu que el dispositiu no existeix</td><td>La targeta interna té un altre nom. Mira'l amb <code>nmcli device status</code> i torna a fer l'ordre amb aquest nom.</td></tr><tr><td><code>ping</code> per nom diu <em>Name or service not known</em></td><td>Falta la línia del servidor a <code>/etc/hosts</code> d'aquella màquina (pas 2.3).</td></tr><tr><td><code>ping</code> per IP no respon</td><td>Comprova amb <code>ip a show enp2s0</code> que les dues màquines tenen la IP. Si no, repeteix el pas 2.2.</td></tr><tr><td><code>sudo</code> diu <em>unable to resolve host</em></td><td>No has canviat el nom a la línia <code>127.0.1.1</code> de <code>/etc/hosts</code> (pas 2.1).</td></tr><tr><td><code>ssh</code> diu <em>Connection refused</em></td><td>No has instal·lat <code>openssh-server</code> al servidor (pas 2.5).</td></tr></tbody></table>
+</section>
+
+  <footer>
+    Institut La Mercè · Cicle DAW · M0614 Desplegament d'Aplicacions Web · AEA4 · A1.0
+  </footer>
+
+</div>
+</body>
+</html>
